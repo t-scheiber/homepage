@@ -26,7 +26,7 @@ Versions come from `package.json`.
 - Inter and JetBrains Mono, bundled under `app/fonts`, so builds do not fetch fonts
 - ESLint 10, Prettier 3.10, and Node's built-in test runner with jsdom
 
-Bun 1.4.2 is the package manager. Node must be `>=22.23.2 <23`, as `engines` in `package.json` says.
+Bun 1.4.2 is the package manager. Node must be `>=26.14.0 <27`, as `engines` in `package.json` says.
 
 ## How the content is organized
 
@@ -104,7 +104,7 @@ Set `HILL_EVIDENCE_DIR` to make the keyboard script write screenshots and a JSON
 
 ## Deployment
 
-The repository contains no host configuration, no Dockerfile and no deploy script. It expects a Node 22 host that runs `bun run build` and then `bun run start`, because the health route and image optimization need a server. [docs/master-cv.md](docs/master-cv.md) says changes go out through the normal pull request and deployment checks.
+The repository contains no host configuration, no Dockerfile and no deploy script. It expects a Node 26 host that runs `bun run build` and then `bun run start`, because the health route and image optimization need a server. Node 26's official Linux binary needs `libatomic.so.1`, so a Linux host must have the `libatomic1` package installed. The Coolify app pins Node 26.14.0 in its install command and installs that package through `NIXPACKS_APT_PKGS`, because Nixpacks 1.41 has no Node 26 package and quietly falls back to Node 18 for unknown versions. [docs/master-cv.md](docs/master-cv.md) says changes go out through the normal pull request and deployment checks.
 
 `.github/workflows/portfolio-checks.yml` runs on pull requests and on pushes to `master`. It installs with `bun install --frozen-lockfile`, runs lint, build, typecheck and tests, then both browser scripts with Playwright 1.65.2 in Chromium on `ubuntu-latest`. Run `verify-work-keyboard.mjs` on Linux: on macOS, ArrowDown on the native project picker opens its menu instead of changing the value, so the narrow-viewport assertions fail there. After a push to `master`, a second job waits up to ten minutes for the live site and runs `verify-mobile.mjs` against https://thomasscheiber.com. Renovate manages dependency updates, configured in `renovate.json`.
 
