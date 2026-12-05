@@ -27,4 +27,4 @@ Further projects use native disclosure elements for contribution details. Existi
 
 ## Validation
 
-Run lint, type check, production build and tests using the repository's Node 22 runtime. Component tests cover meaningful state transitions and approval gates. Inspect desktop and mobile layouts in light and dark themes, including 320px width. Check URL selection, reset, keyboard focus and native disclosures. Keep fictional data and local-only behavior intact when adding new scenarios.
+Run lint, type check, production build and tests using the repository's Node 26 runtime. Component tests cover meaningful state transitions and approval gates. Inspect desktop and mobile layouts in light and dark themes, including 320px width. Check URL selection, reset, keyboard focus and native disclosures. Keep fictional data and local-only behavior intact when adding new scenarios.
