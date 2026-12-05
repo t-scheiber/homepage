@@ -152,128 +152,76 @@ try {
         "equipment",
         "platform",
         "support",
+        "devices",
         "lifecycle",
-        "scheduler",
         "access",
         "connections",
+        "scheduler",
         "training",
       ];
-      if (width <= 900) {
-        const picker = page.getByRole("combobox", {
-          name: "Project",
-          exact: true,
-        });
-        await tabTo(picker);
-        for (const id of ids.slice(1)) {
-          await page.keyboard.press("ArrowDown");
-          await settle();
-          assert.ok(
-            await picker.evaluate((node) => node === document.activeElement),
-            "continuous arrow navigation retains picker focus",
-          );
-          assert.equal(await picker.inputValue(), id);
-          if (id === "training") {
-            const live = await page
-              .locator(".work-demo-frame [role=status]")
-              .textContent();
-            assert.match(
-              live,
-              /Practical Git training\. Work through a short original Git exercise/,
-            );
-            assert.doesNotMatch(
-              live,
-              /Connect the workspace|Check the address/,
-            );
-          }
-        }
-        await page.keyboard.press("Home");
+      // Type-ahead picks an option on a closed native select on every
+      // platform; arrow keys open the menu instead in macOS Chromium.
+      async function choose(locator, text) {
+        await tabTo(locator);
+        await page.keyboard.type(text);
         await settle();
-        assert.equal(await picker.inputValue(), "equipment");
-        assert.ok(
-          await picker.evaluate((node) => node === document.activeElement),
-        );
       }
+      const check = (name) => page.getByRole("checkbox", { name, exact: true });
+      const radio = (name) => page.getByRole("radio", { name, exact: true });
+      // One picker at every width: a vertical list on desktop, a scrolling
+      // row of chips on phones. Both move focus to the case-study heading.
       for (const [index, id] of ids.entries()) {
-        if (width > 900) {
-          await key(page.locator(".work-selector-list button").nth(index));
-        } else {
-          const picker = page.getByRole("combobox", {
-            name: "Project",
-            exact: true,
-          });
-          await key(picker, index === 0 ? "Home" : "ArrowDown");
-          assert.ok(
-            await picker.evaluate((node) => node === document.activeElement),
-            "picker focus stays while the demo updates",
-          );
-        }
+        await key(page.locator(".work-selector-list button").nth(index));
         await page.waitForFunction(
-          ({ expected, desktop }) =>
+          (expected) =>
             location.hash === "#" + expected &&
-            (desktop
-              ? document.activeElement?.id === "selected-project-title"
-              : document.activeElement ===
-                document.querySelector(".work-mobile-selector select")),
-          { expected: id, desktop: width > 900 },
+            document.activeElement?.id === "selected-project-title",
+          id,
         );
         const frame = page.locator(".work-demo-frame");
+        assert.equal(
+          await frame.locator(".work-trace li").count(),
+          0,
+          "a newly selected demo starts with an empty trace",
+        );
         if (id === "training") {
           const live = await frame.locator("[role=status]").textContent();
-          assert.match(
-            live,
-            /Practical Git training\. Work through a short original Git exercise/,
-          );
+          assert.match(live, /Git course\. Work through a short original Git exercise/);
           assert.doesNotMatch(live, /Connect the workspace|revoked/);
         }
         if (id === "equipment") {
           await key(button("Check address"));
-          await status("Shipment blocked");
-          await key(button("Use valid sample"));
-          await key(button("Check address"));
-          await key(
-            page.getByRole("checkbox", {
-              name: "Simulate an uncertain carrier response",
-            }),
-            "Space",
-          );
-          await key(button("Prepare demo label"));
-          await status("Carrier outcome unknown");
-          assert.ok(await button("Prepare demo label").isDisabled());
-          await key(button("Reconcile sample response"));
+          await status("belongs to Wien");
+          await key(button("Use suggestion"));
+          await key(button("Submit request"));
+          await status("checked the address again");
+          await key(check("Simulate a carrier timeout"), "Space");
+          await key(button("Buy sample label"));
+          await status("outcome unknown");
+          assert.ok(await button("Buy sample label").isDisabled());
+          await key(button("Retry label purchase"));
+          await status("Retry refused");
+          await key(button("Reconcile with carrier"));
           await status("no second label");
         } else if (id === "platform") {
-          await key(button("Run sample checks"));
-          await status("Deployment held");
-          assert.ok(await button("Deploy the sample").isDisabled());
-          await key(
-            page.getByRole("checkbox", {
-              name: "Include a failing link check",
-            }),
-            "Space",
-          );
-          await key(button("Run sample checks"));
-          await status("Checks passed");
-          assert.ok(await button("Deploy the sample").isDisabled());
-          await key(
-            page.getByRole("checkbox", {
-              name: "Approve the sample change after checks pass",
-            }),
-            "Space",
-          );
-          await key(button("Deploy the sample"));
-          await status("No repository or hosting service was changed");
+          await key(check("Hide an instruction to the reviewer in the diff"), "Space");
+          await key(check("Restart the review service mid-review"), "Space");
+          await key(button("Open pull request"));
+          await status("missing tenant check");
+          assert.ok(await button("Merge sample pull request").isDisabled());
+          await key(button("Replay the webhook"));
+          await status("Replay ignored");
+          await key(check("Approve as the human reviewer"), "Space");
+          await key(button("Merge sample pull request"));
+          await status("No repository was changed");
         } else if (id === "support") {
           await key(button("Generate sample draft"));
           assert.ok(await button("Accept reviewed draft").isDisabled());
-          await key(
-            page.getByRole("checkbox", {
-              name: "I have reviewed this sample reply",
-            }),
-            "Space",
-          );
+          await key(check("I have reviewed this sample reply"), "Space");
           await key(button("Accept reviewed draft"));
           await status("Nothing has been sent");
-          await key(page.locator("#support-source"), "ArrowDown");
+          await choose(page.locator("#support-source"), "Reo");
+          assert.equal(await page.locator("#support-source").inputValue(), "reopened");
           await key(button("Generate sample draft"));
           assert.doesNotMatch(
             await page
@@ -282,28 +230,34 @@ try {
             /similar resolved case/,
           );
           assert.ok(await button("Accept reviewed draft").isDisabled());
+        } else if (id === "devices") {
+          await key(button("Power on sample laptop"));
+          await status("Current installer loaded");
+          await key(radio("Personal or local account"), "Space");
+          await key(button("Continue setup"));
+          await status("Setup stopped");
+          await key(radio("Work account"), "Space");
+          await key(button("Continue setup"));
+          await status("Signed in with a work account");
+          await key(check("Simulate an app install failure"), "Space");
+          await key(button("Install required apps"));
+          await status("One app failed");
+          await key(button("Retry failed app"));
+          await status("All required apps installed");
+          await key(button("Run setup scripts"));
+          await status("no device was enrolled");
         } else if (id === "lifecycle") {
           await key(button("Run sample workflow"));
           await status("Partially completed");
           await key(button("Retry with service available"));
           await status("All sample steps confirmed");
-          await key(
+          await choose(
             page.getByRole("combobox", { name: "Example event" }),
-            "End",
+            "Group",
           );
+          assert.equal(await page.locator("#lifecycle-event").inputValue(), "future");
           await key(button("Run sample workflow"));
           await status("Preparation preserved");
-        } else if (id === "scheduler") {
-          assert.ok(await button("Prepare sample event").isDisabled());
-          await key(page.getByRole("radio", { name: /Cedar/ }), "Space");
-          await key(button("Prepare sample event"));
-          await status("10:00 in Cedar");
-          await key(
-            page.getByRole("radio", { name: "09:00", exact: true }),
-            "Space",
-          );
-          await status("occupied");
-          assert.ok(await button("Prepare sample event").isDisabled());
         } else if (id === "access") {
           await key(button("Submit sample request"));
           await status("Pending approval");
@@ -320,14 +274,19 @@ try {
           await key(button("Simulate approval"));
           await status("No real permissions changed");
           assert.ok(
+            await button("Follow the guest's link").evaluate(
+              (node) => node === document.activeElement,
+            ),
+            "approval hands focus to the next action",
+          );
+          await key(button("Follow the guest's link"));
+          await status("directly");
+          assert.ok(
             await frame
               .locator(".demo-status")
               .evaluate((node) => node === document.activeElement),
-            "completed approval focuses the result",
+            "the finished flow focuses its result",
           );
-          await page.keyboard.press("Enter");
-          await settle();
-          await status("No real permissions changed");
         } else if (id === "connections") {
           assert.ok(await button("Run sample sync").isDisabled());
           await key(button("Connect sample workspace"));
@@ -340,33 +299,34 @@ try {
           await status("revoked");
           assert.ok(await button("Run sample sync").isDisabled());
           assert.equal(await frame.locator(".demo-document-list").count(), 0);
+          await key(button("Let the script ask anyway"));
+          await status("refused the script's token request");
+        } else if (id === "scheduler") {
+          assert.ok(await button("Prepare sample event").isDisabled());
+          await key(page.getByRole("radio", { name: /Cedar/ }), "Space");
+          await key(button("Prepare sample event"));
+          await status("10:00 in Cedar");
+          await key(radio("09:00"), "Space");
+          await status("occupied");
+          assert.ok(await button("Prepare sample event").isDisabled());
+          await key(button("Add Sam to Design"));
+          await key(button("Run reconciliation"));
+          await status("three future occurrences");
         } else {
-          await key(
-            page.getByRole("radio", { name: "git clone", exact: true }),
-            "Space",
-          );
+          await key(radio("git clone"), "Space");
           await key(button("Check answer"));
           await status("does not solve");
-          await key(
-            page.getByRole("radio", { name: "git status", exact: true }),
-            "Space",
-          );
+          await key(radio("git status"), "Space");
+          await key(button("Check answer"));
+          await key(button("Next step"));
+          await key(radio("git restore wrong-file.md"), "Space");
+          await key(button("Check answer"));
+          await key(button("Next step"));
+          await key(radio("git switch -c feature/course-update"), "Space");
           await key(button("Check answer"));
           await key(button("Next step"));
           await key(
-            page.getByRole("radio", {
-              name: "git switch -c feature/course-update",
-              exact: true,
-            }),
-            "Space",
-          );
-          await key(button("Check answer"));
-          await key(button("Next step"));
-          await key(
-            page.getByRole("radio", {
-              name: "A description of the change and what you checked",
-              exact: true,
-            }),
+            radio("A description of the change and what you checked"),
             "Space",
           );
           await key(button("Check answer"));
@@ -375,15 +335,26 @@ try {
           await key(button("Try the exercise again"));
           assert.ok(await button("Check answer").isDisabled());
         }
+        assert.ok(
+          (await frame.locator(".work-trace li").count()) > 0,
+          "actions write to the trace",
+        );
         await snapshot(id);
         await key(button("Reset demo"));
+        assert.equal(
+          await page.locator(".work-trace li").count(),
+          0,
+          "reset clears the trace",
+        );
         if (id === "equipment")
           assert.equal(
             await page.locator("#equipment-postcode").inputValue(),
-            "10",
+            "1020",
           );
         if (id === "platform")
-          assert.ok(await button("Deploy the sample").isDisabled());
+          assert.ok(await button("Merge sample pull request").isDisabled());
+        if (id === "devices")
+          assert.ok(await button("Power on sample laptop").isEnabled());
         if (id === "support")
           assert.equal(await page.locator("textarea").count(), 0);
         if (id === "lifecycle")
@@ -405,8 +376,7 @@ try {
           theme,
           demo: id,
           keyboardOnly: true,
-          headingFocus: width > 900,
-          pickerFocusPreserved: width <= 900,
+          headingFocus: true,
           stateFlow: "PASS",
           reset: "PASS",
         });
@@ -415,11 +385,11 @@ try {
         );
       }
       await page.goBack();
-      await page.waitForFunction(() => location.hash === "#connections");
+      await page.waitForFunction(() => location.hash === "#scheduler");
       await settle();
       assert.match(
         await page.locator(".work-demo-frame [role=status]").textContent(),
-        /OAuth connections\. Connect the workspace/,
+        /Meeting scheduling\./,
       );
       await page.goForward();
       await page.waitForFunction(() => location.hash === "#training");
@@ -429,7 +399,7 @@ try {
         .textContent();
       assert.match(
         historyStatus,
-        /Practical Git training\. Work through a short original Git exercise/,
+        /Git course\. Work through a short original Git exercise/,
       );
       assert.doesNotMatch(historyStatus, /Connect the workspace|revoked/);
       assert.deepEqual(errors, [], "no browser runtime errors");

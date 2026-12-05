@@ -1,9 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { DemoHeading, DemoStatus } from "./Shared";
+import { DemoHeading, DemoStatus, useTrace } from "./Shared";
 
-const exercises = [
+const exercises: {
+  title: string;
+  prompt: string;
+  code: string;
+  answers: string[];
+  correct: string;
+  explanation: string;
+  wrong: Record<string, string>;
+}[] = [
   {
     title: "Inspect before you commit",
     prompt:
@@ -13,6 +21,27 @@ const exercises = [
     correct: "git status",
     explanation:
       "git status shows the working tree and staging area. It does not publish or discard your changes.",
+    wrong: {
+      "git push --force":
+        "It overwrites the remote branch and still tells you nothing about local changes.",
+      "git clone": "It copies a repository you already have.",
+    },
+  },
+  {
+    title: "Undo only the mistake",
+    prompt:
+      "You edited wrong-file.md by accident. The change is not staged and your other edits are good. How do you discard just that change?",
+    code: "$ git status\nChanges not staged for commit:\n  modified: lesson.md\n  modified: wrong-file.md",
+    answers: ["git reset --hard", "git restore wrong-file.md", "git push --force"],
+    correct: "git restore wrong-file.md",
+    explanation:
+      "git restore puts that one file back to its last committed state. Your edit to lesson.md stays.",
+    wrong: {
+      "git reset --hard":
+        "It discards every uncommitted change, including the good edit to lesson.md, and there is no undo.",
+      "git push --force":
+        "It rewrites the remote branch. The accidental edit stays in your working tree.",
+    },
   },
   {
     title: "Give the change its own branch",
@@ -27,6 +56,10 @@ const exercises = [
     correct: "git switch -c feature/course-update",
     explanation:
       "A dedicated branch keeps the change separate while you work and gives a reviewer a focused comparison.",
+    wrong: {
+      "git reset --hard": "It throws away uncommitted work and creates no branch.",
+      "git log": "It shows history. It does not create or switch branches.",
+    },
   },
   {
     title: "Make the review useful",
@@ -40,10 +73,16 @@ const exercises = [
     correct: "A description of the change and what you checked",
     explanation:
       "Explain the change and the checks you ran so a reviewer can judge both intent and behavior.",
+    wrong: {
+      "Only a title": "A title alone leaves the reviewer guessing what you checked.",
+      "A request to merge without review":
+        "Skipping review removes the second pair of eyes the process depends on.",
+    },
   },
 ];
 
 export default function TrainingDemo() {
+  const trace = useTrace();
   const [step, setStep] = useState(0);
   const [answer, setAnswer] = useState("");
   const [checked, setChecked] = useState(false);
@@ -60,12 +99,14 @@ export default function TrainingDemo() {
         {finished ? (
           <>
             <DemoStatus tone="success">
-              You inspected a change, chose a branch workflow and prepared a
-              useful review. This sample does not record a course completion.
+              You inspected a change, undid only the mistake, chose a branch
+              workflow and prepared a useful review. This sample does not
+              record a course completion.
             </DemoStatus>
             <button
               className="demo-secondary"
               onClick={() => {
+                trace("course", "Exercise restarted at step 1.", "info");
                 setStep(0);
                 setAnswer("");
                 setChecked(false);
@@ -99,7 +140,14 @@ export default function TrainingDemo() {
               <button
                 className="demo-button"
                 disabled={!answer}
-                onClick={() => setChecked(true)}
+                onClick={() => {
+                  setChecked(true);
+                  if (correct)
+                    trace("course", `Step ${step + 1} answered correctly. The explanation is shown before moving on.`, "ok");
+                  else {
+                    trace("course", `Step ${step + 1}: wrong answer. Feedback explains why; the learner stays on this step.`, "warn");
+                  }
+                }}
               >
                 Check answer
               </button>
@@ -107,7 +155,11 @@ export default function TrainingDemo() {
                 <button
                   className="demo-secondary"
                   onClick={() => {
-                    if (step === exercises.length - 1) setFinished(true);
+                    if (step === exercises.length - 1) {
+                      setFinished(true);
+                      trace("course", "All steps finished in the browser.", "ok");
+                      trace("course", "No completion was sent to a learning record.", "info");
+                    }
                     else {
                       setStep(step + 1);
                       setAnswer("");
@@ -125,7 +177,7 @@ export default function TrainingDemo() {
               <DemoStatus tone={correct ? "success" : "warning"}>
                 {correct
                   ? exercise.explanation
-                  : "That does not solve this step. Read the example and try another answer."}
+                  : `That does not solve this step. ${exercise.wrong[answer] ?? "Read the example and try another answer."}`}
               </DemoStatus>
             )}
           </>

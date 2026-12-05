@@ -7,7 +7,7 @@ import { SOCIAL_LINKS } from "@/lib/constants";
 import "@/styles/work-projects.css";
 
 const description =
-  "Eight internal tools Thomas Scheiber worked on at Refurbed, rebuilt as interactive demos with fictional data: blocked shipments, partial failures and approval gates.";
+  "Nine internal tools Thomas Scheiber built at Refurbed, each as a case study: the problem, the options he weighed, and an interactive rebuild that shows what the real system does underneath.";
 export const metadata: Metadata = {
   title: "Work projects",
   description,
@@ -30,10 +30,11 @@ export default function WorkProjectsPage() {
         <h1>Workflows you can try.</h1>
         <div>
           <p>
-            Since July 2024 I have built internal automation at Refurbed, in a
-            two-person IT team, including an AI pull-request reviewer and AI
-            support drafts. These eight demos rebuild that work with fictional
-            data, so you can trigger the failures it was designed to handle.
+            Since July 2024 I have built internal tools at Refurbed in a
+            two-person IT team, usually from the first idea through to
+            deployment. Each case study starts with the problem, lets you break
+            a rebuilt version with fictional data and shows what the real system
+            does underneath. Then it explains what I ruled out and why.
           </p>
           <a href="#more-work">
             Browse more projects <ArrowIcon />

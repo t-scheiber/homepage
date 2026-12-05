@@ -7,7 +7,7 @@ Source of [thomasscheiber.com](https://thomasscheiber.com), the personal portfol
 | Route | Content |
 | --- | --- |
 | `/` | Introduction, a small equipment-handover demo, the CV viewer, links to the other pages, contact and social links |
-| `/workprojects` | Eight interactive demos and eight shorter project summaries |
+| `/workprojects` | Nine case studies with interactive demos, and eight shorter project summaries |
 | `/codingprojects` | Client platforms, personal tools, course projects and earlier paid work, each linked to its code and, where one exists, a live version |
 | `/otherprojects` | Websites Thomas built or worked on, each with his part and the platform |
 | `/certifications` | Degrees and certificates, each linking to its PDF |
@@ -33,16 +33,16 @@ Bun 1.4.2 is the package manager. Node must be `>=26.14.0 <27`, as `engines` in 
 Copy and links live in data files, not in the components.
 
 - `lib/projects.ts` holds the selected and personal coding projects, the course projects, the archived sites and the websites for `/otherprojects`.
-- `lib/work-projects.ts` holds the text for the eight work demos and the eight further summaries.
+- `lib/work-projects.ts` holds the case-study text for the nine work demos and the eight further summaries.
 - `lib/professional-profile.json` holds the public CV fields: name, email, location, links and employment. It is generated, see "CV pipeline".
 - `lib/constants.ts` builds the social and contact links, taking the values from environment variables when set.
 - `components/CertificatesList.tsx` lists the certificates and the PDF each one opens.
 
 ### Work demos
 
-`/workprojects` presents reconstructions of internal applications. They use fictional data, run only in the browser and never call a work system, send a message or create a shipment. Each demo is a component in `components/work-demos/`, with its own local state. `components/WorkShowcase.tsx` picks the demo from the URL fragment, offers a button list on desktop and a native selector on phones, and resets the state when the demo changes.
+`/workprojects` presents reconstructions of internal applications. They use fictional data, run only in the browser and never call a work system, send a message or create a shipment. Each demo is a component in `components/work-demos/`, with its own local state. `components/WorkShowcase.tsx` picks the demo from the URL fragment, offers one picker (a list on desktop, a scrolling chip row on phones) plus Previous and Next buttons, and resets the state and the "Under the hood" trace when the demo changes. Each case study shows the problem, the real system's flow, the demo, the options weighed and how the work was checked.
 
-The eight demos cover equipment handover, support drafts, employee lifecycle changes, meeting and room scheduling, guest access, tool connections, a Git training course and a deployment gate. [docs/work-projects.md](docs/work-projects.md) describes each scenario and the rules for public content.
+The nine demos cover equipment handover, the AI code reviewer, AI support drafts, laptop provisioning, employee lifecycle changes, guest access, the OAuth broker, meeting scheduling and the Git course. [docs/work-projects.md](docs/work-projects.md) describes each scenario and the rules for public content.
 
 ### Themes
 
@@ -95,7 +95,7 @@ Two browser scripts check the built site with Playwright. The repository does no
 
 ```sh
 node scripts/verify-mobile.mjs         # CV viewer at 320, 390, 430, 844x390 and 1440 wide, no horizontal overflow
-node scripts/verify-work-keyboard.mjs  # all eight demos by keyboard, at 390 and 1440 wide, in both themes
+node scripts/verify-work-keyboard.mjs  # all nine demos by keyboard, at 390 and 1440 wide, in both themes
 ```
 
 Set `HILL_EVIDENCE_DIR` to make the keyboard script write screenshots and a JSON report.

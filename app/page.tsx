@@ -31,6 +31,13 @@ const projectLinks = [
   },
 ];
 
+// The three case studies that best show the range of the work.
+const caseLinks = [
+  { id: "platform", title: "AI code reviewer" },
+  { id: "equipment", title: "Equipment handover" },
+  { id: "devices", title: "Laptop provisioning" },
+];
+
 // Sources: the published CV, lib/work-projects.ts and the public repositories.
 const aiWork = [
   {
@@ -139,8 +146,8 @@ export default function Home() {
           <Image
             src="/files/portrait.jpg"
             alt="A double-exposure portrait of Thomas Scheiber with mountain scenery."
-            width={4184}
-            height={4184}
+            width={1200}
+            height={1200}
             sizes="(max-width: 600px) 112px, (max-width: 900px) 220px, 300px"
             preload
           />
@@ -163,10 +170,17 @@ export default function Home() {
                   <Link href="/workprojects">Work projects at Refurbed</Link>
                 </h3>
                 <p>
-                  Eight internal tools rebuilt as demos you can break: blocked
-                  shipments, partial directory failures and AI drafts that wait
-                  for a person.
+                  Nine internal tools as case studies: the problem, the options
+                  I ruled out, and a rebuilt version you can break while it
+                  shows what the real system does underneath.
                 </p>
+                <ul className="home-case-links" aria-label="Start with a case study">
+                  {caseLinks.map(({ id, title }) => (
+                    <li key={id}>
+                      <Link href={`/workprojects#${id}`}>{title}</Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
               <ArrowIcon />
             </div>
