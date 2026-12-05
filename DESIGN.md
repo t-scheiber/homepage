@@ -171,15 +171,15 @@ The shared focus rule gives links, buttons and selects a two-pixel accent outlin
 
 ### Navigation
 
-Shared navigation uses muted text at rest and accent text with a hover fill for hovered and current links. The work selector uses bordered buttons with `aria-pressed` state, then changes to a native select on narrower screens. The selected demo survives unrelated page anchors; changing demos or using Reset clears its local state.
+Shared navigation uses muted text at rest and accent text with a hover fill for hovered and current links. The work selector uses numbered buttons with `aria-pressed` state. Below 900px the same buttons become a horizontally scrolling chip row. Previous and Next buttons sit at the end of each case study. The selected demo survives unrelated page anchors; changing demos or using Reset clears its local state.
 
 ### Cards / Containers
 
-Collection panels and the featured homepage project share a border, a nearly opaque fill and rounded corners. Collection rows use dividers and a hover fill. Demo frames use a stronger border, a toolbar, scenario text and a local-only footnote.
+Collection panels and the featured homepage project share a border, a nearly opaque fill and rounded corners. Collection rows use dividers and a hover fill. Demo frames use a stronger border, a toolbar, scenario text, an "Under the hood" trace in the monospace face and a local-only footnote.
 
 ### Work-page patterns
 
-The work section has eight interactive demos and eight further-project summaries. Each demo has contribution and engineering-decision text beneath it. The further-project list uses native disclosure elements. Technology labels use text and a bottom rule rather than filled pills.
+The work section has nine case studies and eight further-project summaries. Each case study runs problem and constraints, a five-step flow diagram, the demo with its trace, options weighed (ruled out and chosen, marked with a text label), what was built, what shipped and how it was checked. The further-project list uses native disclosure elements. Technology labels use text and a bottom rule rather than filled pills.
 
 The scheduler uses a semantic table with column and row headers. Status descriptions and controls remain visible alongside color. Demo state is local to the browser and uses fictional data. These patterns describe this page; they are not a required composition for every portfolio section.
 

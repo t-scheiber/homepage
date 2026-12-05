@@ -26,11 +26,21 @@
     font-family: var(--font-inter, "Inter", sans-serif);
     font-weight: 400;
     background-color: var(--page-bg);
+  }
+
+  /* The faceted image sits on its own fixed layer. Unlike
+     background-attachment: fixed, this scrolls without repainting the page and
+     also stays put in iOS Safari, which ignores fixed backgrounds. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image:
       linear-gradient(var(--page-wash), var(--page-wash)), var(--page-image);
     background-size: cover;
     background-position: center;
-    background-attachment: fixed;
     background-repeat: no-repeat;
   }
 
@@ -69,7 +79,6 @@
     margin: 0 auto;
     display: block;
     object-fit: contain;
-    aspect-ratio: attr(width) / attr(height);
   }
 
   /* Touch device optimizations */

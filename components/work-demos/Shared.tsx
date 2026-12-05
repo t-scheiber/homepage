@@ -13,6 +13,22 @@ import {
 // when the visible status element itself is newly rendered.
 export const DemoAnnouncer = createContext<(message: string) => void>(() => {});
 
+export type TraceTone = "info" | "ok" | "warn" | "error";
+export interface TraceEntry {
+  id: number;
+  source: string;
+  text: string;
+  tone: TraceTone;
+}
+
+// The "Under the hood" panel in WorkShowcase. Demos call the logger from event
+// handlers (never from effects) to show what the real system does at that step:
+// which component acted, what it checked and what it refused to do.
+export const DemoTrace = createContext<
+  (source: string, text: string, tone?: TraceTone) => void
+>(() => {});
+export const useTrace = () => useContext(DemoTrace);
+
 export function DemoStatus({
   children,
   tone = "neutral",

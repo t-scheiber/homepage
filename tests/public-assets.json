@@ -415,9 +415,9 @@
   },
   {
     "path": "public/files/portrait.jpg",
-    "bytes": 2387646,
-    "sha256": "68e7e4178ffcabbd85707b792428a4fac2685a63d6f9be6de92dcfe9679a1e6c",
-    "gitBlob": "24e83c8a339a6b8cdf983b88aea0a1525d998e28"
+    "bytes": 130104,
+    "sha256": "5a160c2c7df4e409ad660516045bc87f2ebd02caf38b7a54760986a14c1d6cb4",
+    "gitBlob": "94da7fa24fb289af0f61b10786d25db896ad6750"
   },
   {
     "path": "public/robots.txt",
