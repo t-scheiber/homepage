@@ -106,7 +106,7 @@ Set `HILL_EVIDENCE_DIR` to make the keyboard script write screenshots and a JSON
 
 The repository contains no host configuration, no Dockerfile and no deploy script. It expects a Node 22 host that runs `bun run build` and then `bun run start`, because the health route and image optimization need a server. [docs/master-cv.md](docs/master-cv.md) says changes go out through the normal pull request and deployment checks.
 
-`.github/workflows/portfolio-checks.yml` runs on pull requests and on pushes to `master`. It installs with `bun install --frozen-lockfile`, runs lint, build, typecheck and tests, then both browser scripts with Playwright 1.56.1 in Chromium. After a push to `master`, a second job waits up to ten minutes for the live site and runs `verify-mobile.mjs` against https://thomasscheiber.com. Renovate manages dependency updates, configured in `renovate.json`.
+`.github/workflows/portfolio-checks.yml` runs on pull requests and on pushes to `master`. It installs with `bun install --frozen-lockfile`, runs lint, build, typecheck and tests, then both browser scripts with Playwright 1.65.2 in Chromium on `ubuntu-latest`. Run `verify-work-keyboard.mjs` on Linux: on macOS, ArrowDown on the native project picker opens its menu instead of changing the value, so the narrow-viewport assertions fail there. After a push to `master`, a second job waits up to ten minutes for the live site and runs `verify-mobile.mjs` against https://thomasscheiber.com. Renovate manages dependency updates, configured in `renovate.json`.
 
 ## Other documents
 

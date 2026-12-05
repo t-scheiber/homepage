@@ -33,7 +33,7 @@ jobs:
       - run: bun run test
       - name: Install mobile browser verification runtime
         run: |
-          npm install --prefix "$RUNNER_TEMP/portfolio-browser" --no-save --no-package-lock playwright@1.56.1
+          npm install --prefix "$RUNNER_TEMP/portfolio-browser" --no-save --no-package-lock playwright@1.65.2
           "$RUNNER_TEMP/portfolio-browser/node_modules/.bin/playwright" install --with-deps chromium
       - name: Verify phone, landscape and desktop layouts
         env:
@@ -54,7 +54,7 @@ jobs:
           node-version: "22.23.2"
       - name: Install live browser verification runtime
         run: |
-          npm install --prefix "$RUNNER_TEMP/portfolio-browser" --no-save --no-package-lock playwright@1.56.1
+          npm install --prefix "$RUNNER_TEMP/portfolio-browser" --no-save --no-package-lock playwright@1.65.2
           "$RUNNER_TEMP/portfolio-browser/node_modules/.bin/playwright" install --with-deps chromium
       - name: Wait for deployment and verify the public site
         env:
