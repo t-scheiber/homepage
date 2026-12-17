@@ -4,71 +4,12 @@ import Image from "next/image";
 import ArrowIcon from "@/components/ArrowIcon";
 import CvButton from "@/components/CvButton";
 import HomeTrace from "@/components/HomeTrace";
+import HomeProjects from "@/components/HomeProjects";
 import { SOCIAL_LINKS } from "@/lib/constants";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
-
-const projectLinks = [
-  {
-    href: "/codingprojects",
-    title: "Coding projects",
-    description:
-      "The EuropeTalks member platform, a guest documents app, an AI video tool and a roofing company demo site.",
-  },
-  {
-    href: "/otherprojects",
-    title: "Websites",
-    description:
-      "Seven sites for an architecture practice, holiday rentals, a massage practice and community groups.",
-  },
-  {
-    href: "/certifications",
-    title: "Degrees & certifications",
-    description:
-      "B.Sc. from FH Technikum Wien with merit, an MSc in progress at TU Wien, and Coursera professional certificates from Meta, AWS and Google.",
-  },
-];
-
-// The three case studies that best show the range of the work.
-const caseLinks = [
-  { id: "platform", title: "AI code reviewer" },
-  { id: "equipment", title: "Equipment handover" },
-  { id: "devices", title: "Laptop provisioning" },
-];
-
-// Sources: the published CV, lib/work-projects.ts and the public repositories.
-const aiWork = [
-  {
-    title: "AI pull-request reviewer",
-    meta: "Refurbed · Git pilot · Python, OpenAI Responses API, SQLite",
-    text: "An advisory reviewer that checks its structured findings against the reviewed diff. SQLite jobs survive restarts and prevent duplicate comments.",
-    check: "Tested with broken and corrected code, cross-file defects, embedded prompt injection, restart recovery and replay.",
-    href: "/workprojects#platform",
-  },
-  {
-    title: "AI support drafts",
-    meta: "Refurbed · osTicket extension · PHP, LLM integration",
-    text: "Drafts replies from maintained knowledge and resolved tickets. A fix whose ticket reopens stops informing new drafts.",
-    check: "Source validation on every learned fix; staff review and send every reply.",
-    href: "/workprojects#support",
-  },
-  {
-    title: "AI video generation tool",
-    meta: "Personal tool · 2025 · Next.js, video model APIs",
-    text: "Generates hero-section videos through three provider APIs and ten models, and shows a cost estimate before each run.",
-    check: "Each model only offers the durations, ratios and resolutions it supports. Live, with a guest mode that uses your own provider key.",
-    href: "/codingprojects#ai-video-title",
-  },
-  {
-    title: "Gesture recognition in the browser",
-    meta: "Bachelor project · FH Technikum Wien · TensorFlow.js",
-    text: "Rock, paper, scissors played with webcam hand gestures, recognised in the browser. Mouse and keyboard work as fallbacks.",
-    check: "A live app in English and German, with the code on GitHub.",
-    href: "/codingprojects#rock-paper-scissors",
-  },
-];
 
 const socialGroups = [
   {
@@ -87,141 +28,96 @@ const socialGroups = [
   },
 ];
 
+function Portrait() {
+  return (
+    <div className="home-portrait">
+      <svg
+        className="home-contours"
+        viewBox="0 0 540 400"
+        fill="none"
+        aria-hidden="true"
+      >
+        {Array.from({ length: 14 }, (_, i) => (
+          <path
+            key={i}
+            pathLength="1"
+            transform={`translate(270 200) rotate(${i * 3}) scale(${0.74 + i * 0.045})`}
+            d="M-166 15C-159-38-204-65-139-112S-63-121-11-148 37-180 88-144 111-100 143-74 204-22 170 27 162 95 120 110 69 168 17 158-28 138-78 147-131 117-139 80-175 64-166 15Z"
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+      </svg>
+      <div className="home-portrait-print">
+        <Image
+          src="/files/portrait.jpg"
+          alt="A double exposure of Thomas Scheiber in profile and snow-covered mountains."
+          width={1200}
+          height={1200}
+          sizes="(max-width: 600px) 96px, (max-width: 900px) 200px, 288px"
+          preload
+        />
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   return (
     <main id="main-content" className="home-page">
       <header className="home-intro">
         <div className="home-intro-copy">
+          <p className="home-location">
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              aria-hidden="true"
+            >
+              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="2.7" />
+            </svg>
+            Vienna, Austria
+          </p>
           <h1>Thomas Scheiber</h1>
-          <p className="home-role">
-            Automation &amp; AI tooling for internal operations · Vienna
+          <p className="home-lede">
+            I build tools for IT teams. At Refurbed, I automated laptop setup
+            and built an AI code reviewer.
           </p>
-          <p className="page-description home-lede">
-            In Refurbed&apos;s two-person IT team I build internal automation,
-            from employee onboarding to an AI pull-request reviewer.
-          </p>
-          <ul className="home-status" aria-label="Current status">
-            <li className="home-status-open">
-              <span>Open to</span>
-              <span>AI and automation engineering roles in Vienna or remote</span>
-            </li>
-            <li>
-              <span>Now</span>
-              <span>
-                IT Administrator at Refurbed, a marketplace for refurbished
-                products. Most of my week goes into building internal tools,
-                which ship through GitLab CI/CD to Google Cloud Run.
-              </span>
-            </li>
-            <li>
-              <span>Studying</span>
-              <span>MSc Software Engineering at TU Wien</span>
-            </li>
-            <li>
-              <span>Freelance</span>
-              <span>
-                Websites and web apps since 2018, self-employed since 2023
-              </span>
-            </li>
-            <li>
-              <span>Off-screen</span>
-              <span>
-                Grew up in Saalfelden am Steinernen Meer. Photography, ski
-                touring and mountain biking.
-              </span>
-            </li>
-          </ul>
           <div className="home-actions">
             <Link className="home-primary-action" href="/workprojects">
-              Try the work demos <ArrowIcon />
+              Explore work demos <ArrowIcon />
             </Link>
             <CvButton />
           </div>
-          <p id="cv-description" className="home-cv-description">
-            Two pages: experience, selected projects, education and
+          <span id="cv-description" className="sr-only">
+            Two pages covering experience, selected projects, education and
             certificates.
-          </p>
+          </span>
         </div>
-        <div className="home-portrait">
-          <Image
-            src="/files/portrait.jpg"
-            alt="A double-exposure portrait of Thomas Scheiber with mountain scenery."
-            width={1200}
-            height={1200}
-            sizes="(max-width: 600px) 112px, (max-width: 900px) 220px, 300px"
-            preload
-          />
-        </div>
+        <Portrait />
       </header>
 
-      <section className="home-work" aria-labelledby="home-work-title">
-        <div className="home-section-heading">
-          <h2 id="home-work-title">Start here</h2>
-          <span>Work demos first, then projects, websites and credentials</span>
-        </div>
-        <div className="home-projects">
-          <article
-            className="home-featured-project"
-            aria-labelledby="home-featured-title"
-          >
-            <div className="home-featured-copy">
-              <div>
-                <h3 id="home-featured-title">
-                  <Link href="/workprojects">Work projects at Refurbed</Link>
-                </h3>
-                <p>
-                  Nine internal tools as case studies: the problem, the options
-                  I ruled out, and a rebuilt version you can break while it
-                  shows what the real system does underneath.
-                </p>
-                <ul className="home-case-links" aria-label="Start with a case study">
-                  {caseLinks.map(({ id, title }) => (
-                    <li key={id}>
-                      <Link href={`/workprojects#${id}`}>{title}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <ArrowIcon />
-            </div>
-            <HomeTrace />
-          </article>
-          <div className="home-project-links">
-            {projectLinks.map(({ href, title, description }) => (
-              <Link href={href} key={href} className="home-project-link">
-                <div>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                </div>
-                <ArrowIcon />
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      <HomeTrace />
+      <HomeProjects />
 
-      <section className="home-ai" aria-labelledby="home-ai-title">
-        <div className="home-section-heading">
-          <h2 id="home-ai-title">AI in my work</h2>
-          <span>What each one does, and the evidence</span>
+      <section className="home-about" aria-labelledby="home-about-title">
+        <h2 id="home-about-title">About me</h2>
+        <div>
+          <p>
+            I grew up in Saalfelden am Steinernen Meer. These days I live in
+            Vienna, where I study software engineering at TU Wien. I built my
+            first paid website in 2018 and have freelanced since 2023.
+          </p>
+          <p>
+            Outside work, I enjoy photography, ski touring and mountain biking.
+          </p>
+          <Link href="/certifications">
+            Degrees &amp; certifications <ArrowIcon />
+          </Link>
         </div>
-        <ul className="home-ai-list">
-          {aiWork.map((item) => (
-            <li key={item.title}>
-              <p className="home-ai-meta">{item.meta}</p>
-              <h3>
-                <Link href={item.href}>
-                  {item.title} <ArrowIcon />
-                </Link>
-              </h3>
-              <p>{item.text}</p>
-              <p className="home-ai-check">
-                <span>evidence</span>
-                {item.check}
-              </p>
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section className="home-contact" aria-labelledby="home-contact-title">

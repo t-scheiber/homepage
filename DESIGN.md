@@ -27,10 +27,10 @@ colors:
 typography:
   display-home:
     fontFamily: "Inter, sans-serif"
-    fontSize: "clamp(40px, 5vw, 64px)"
-    fontWeight: 500
-    lineHeight: 1.08
-    letterSpacing: "-0.04em"
+    fontSize: "clamp(44px, 6.2vw, 84px)"
+    fontWeight: 550
+    lineHeight: 1.04
+    letterSpacing: "-0.055em"
   headline-collection:
     fontFamily: "Inter, sans-serif"
     fontSize: "clamp(32px, 4.5vw, 54px)"
@@ -129,7 +129,7 @@ Work-page status colors are local variables in `styles/work-projects.css`. Warni
 
 Inter supplies display, body and control text. A monospace face marks status and metadata, described below. The body has a regular weight. Headings vary between medium and semibold, with tighter letter spacing as their size increases.
 
-The frontmatter records the homepage display, collection headline, section title, description and action-label roles. These are observed roles, not a mathematically generated type scale. The description becomes 15px below the 600px breakpoint. The homepage display becomes `clamp(34px, 9vw, 48px)` at that breakpoint.
+The homepage pairs the name with an 18 to 21px introduction. At 600px and below, the name splits across two lines at `clamp(38px, 10.8vw, 54px)` and the introduction uses 17px.
 
 JetBrains Mono (a 400 to 600 weight Latin subset, loaded as `--font-mono`) marks status and metadata only: eyebrows, dates, demo context lines, toolbar labels, decision-record terms, credential group titles and stack lists. Headings and body copy stay in Inter. Mono labels use 12 to 13px with little or no tracking.
 
@@ -137,7 +137,9 @@ The work page has its own heading proportions. Its main heading uses `clamp(2.6r
 
 ## Layout
 
-The shared header, footer and homepage use a 1200px maximum container and 32px side gutters. Collection pages use a 960px maximum. Below 600px, both use 20px side gutters. At 900px the header navigation wraps into a full-width row. The homepage introduction and project area become single-column below 600px.
+The shared header, footer and homepage use a 1200px maximum container and 32px side gutters. At 600px and below, the gutters narrow to 20px. At 900px the header navigation wraps into a full-width row. At 380px and below, the brand shows just the monogram and keeps the full name for screen readers.
+
+On the homepage, the work and CV links follow the introduction. The portrait stays alongside the name on phones. At 820px and below, the shipping diagram moves above the form. A native radio group switches the project list between Work, Apps and Websites.
 
 The work page uses a 1280px maximum with 40px side gutters, reduced to 24px below 1100px and 20px below 600px. Its desktop selector occupies 206px beside the demo, with a 44px gap. At 900px it becomes a native selector above the demo. At 600px the demo's main and supporting columns stack. Contribution notes and further-project disclosures follow the same responsive reading order.
 
@@ -175,7 +177,9 @@ Shared navigation uses muted text at rest and accent text with a hover fill for 
 
 ### Cards / Containers
 
-Collection panels and the featured homepage project share a border, a nearly opaque fill and rounded corners. Collection rows use dividers and a hover fill. Demo frames use a stronger border, a toolbar, scenario text, an "Under the hood" trace in the monospace face and a local-only footnote.
+Collection panels and the homepage demo share a border, a nearly opaque fill and rounded corners. Collection rows use dividers and a hover fill. Work demo frames use a stronger border, a toolbar, scenario text, an "Under the hood" trace in the monospace face and a local-only footnote.
+
+The homepage animation rules live in `styles/home.css`. The contours draw around the portrait once. The laptop folds into its box when the visitor prepares a label. A timeout keeps that label visible until the visitor finds it or resets the demo. With reduced motion, the diagram, status text and progress markers update immediately.
 
 ### Work-page patterns
 
