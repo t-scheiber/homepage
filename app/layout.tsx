@@ -2,6 +2,7 @@ import { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "@/styles/globals.css";
 import "@/styles/portfolio.css";
+import "@/styles/home.css";
 import "@/styles/themes.css";
 import "@/styles/pdf-viewer.css";
 import ParticlesLoader from "@/components/ParticlesLoader";

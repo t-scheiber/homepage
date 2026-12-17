@@ -6,7 +6,7 @@ Source of [thomasscheiber.com](https://thomasscheiber.com), the personal portfol
 
 | Route | Content |
 | --- | --- |
-| `/` | Introduction, a small equipment-handover demo, the CV viewer, links to the other pages, contact and social links |
+| `/` | Introduction and CV viewer, interactive laptop shipping demo, selected work, apps and websites, biography and contact links |
 | `/workprojects` | Nine case studies with interactive demos, and eight shorter project summaries |
 | `/codingprojects` | Client platforms, personal tools, course projects and earlier paid work, each linked to its code and, where one exists, a live version |
 | `/otherprojects` | Websites Thomas built or worked on, each with his part and the platform |
