@@ -22,6 +22,8 @@ export interface FlowStep {
 
 export interface WorkProject {
   id: DemoId;
+  /** Last part of the page address: /workprojects/<slug>. */
+  slug: string;
   category: string;
   shortTitle: string;
   title: string;
@@ -49,6 +51,7 @@ export interface WorkProject {
 export const workProjects: WorkProject[] = [
   {
     id: "equipment",
+    slug: "equipment-handover",
     category: "Workflow automation",
     shortTitle: "Equipment handover",
     title: "Equipment, without the loose ends.",
@@ -101,6 +104,7 @@ export const workProjects: WorkProject[] = [
   },
   {
     id: "platform",
+    slug: "ai-code-reviewer",
     category: "AI review · developer platform",
     shortTitle: "AI code reviewer",
     title: "The AI reviewer advises. A person decides.",
@@ -153,6 +157,7 @@ export const workProjects: WorkProject[] = [
   },
   {
     id: "support",
+    slug: "ai-support-drafts",
     category: "AI-assisted support",
     shortTitle: "AI support drafts",
     title: "A useful draft still needs a source.",
@@ -203,6 +208,7 @@ export const workProjects: WorkProject[] = [
   },
   {
     id: "devices",
+    slug: "laptop-provisioning",
     category: "Endpoint automation",
     shortTitle: "Laptop provisioning",
     title: "A new laptop, ready without a USB stick.",
@@ -253,6 +259,7 @@ export const workProjects: WorkProject[] = [
   },
   {
     id: "lifecycle",
+    slug: "employee-lifecycle",
     category: "Identity automation",
     shortTitle: "Employee lifecycle",
     title: "Lifecycle changes are rarely all-or-nothing.",
@@ -303,6 +310,7 @@ export const workProjects: WorkProject[] = [
   },
   {
     id: "access",
+    slug: "guest-access",
     category: "Identity & access",
     shortTitle: "Guest access",
     title: "A request is not an access grant.",
@@ -355,6 +363,7 @@ export const workProjects: WorkProject[] = [
   },
   {
     id: "connections",
+    slug: "oauth-broker",
     category: "Integration engineering",
     shortTitle: "OAuth broker",
     title: "Connect a tool. Keep control of its access.",
@@ -405,6 +414,7 @@ export const workProjects: WorkProject[] = [
   },
   {
     id: "scheduler",
+    slug: "meeting-scheduling",
     category: "Internal applications",
     shortTitle: "Meeting scheduling",
     title: "The meeting and the room belong together.",
@@ -454,6 +464,7 @@ export const workProjects: WorkProject[] = [
   },
   {
     id: "training",
+    slug: "git-course",
     category: "Training & enablement",
     shortTitle: "Git course",
     title: "Learn the workflow by doing it.",
@@ -499,6 +510,9 @@ export const workProjects: WorkProject[] = [
     skills: ["Vue", "TypeScript", "Playwright", "Cloud Run", "Learning design"],
   },
 ];
+
+export const workHref = (project: WorkProject) =>
+  `/workprojects/${project.slug}`;
 
 export const furtherProjects = [
   {

@@ -16,12 +16,36 @@ export interface CodingProject {
   links: ProjectLink[];
   favicon?: string;
   image?: string;
+  /** Describes the image when it is not a screenshot of the home page. */
+  imageAlt?: string;
   decision?: string;
 }
 
 const gh = (repo: string) => `https://github.com/t-scheiber/${repo}`;
 
 export const selectedProjects: CodingProject[] = [
+  {
+    id: "wohnly",
+    name: "Wohnly",
+    what: "Household app for shared expenses, chores, shopping lists and calendars.",
+    detail:
+      "One TypeScript codebase for iOS, iPadOS, Android, macOS, Windows and the web. It began as a progressive web app, and I rebuilt it as a native app to learn what publishing in the app stores takes.",
+    year: "2026",
+    context: "Personal · App Store and Microsoft Store",
+    stack: ["Expo", "React Native", "Tauri", "Hono", "Prisma", "PostgreSQL"],
+    links: [
+      { label: "Website", href: "https://wohnly.app/" },
+      { label: "App Store", href: "https://apps.apple.com/app/wohnly/id6761035211" },
+      { label: "Microsoft Store", href: "https://apps.microsoft.com/detail/9P5JTRSRMJPB" },
+      { label: "Code", href: gh("wohnly-app") },
+    ],
+    favicon: "wohnly.png",
+    image: "/files/projects/wohnly.webp",
+    imageAlt:
+      "Three Wohnly screens on a phone: the shopping list, the home overview and shared finances",
+    decision:
+      "Titles and descriptions are encrypted on the device, so the server can't read them. Amounts and dates stay readable, because balances and reminders need them.",
+  },
   {
     id: "europetalks",
     name: "EuropeTalks member platform",
@@ -94,22 +118,6 @@ export const selectedProjects: CodingProject[] = [
 
 export const personalProjects: CodingProject[] = [
   {
-    id: "wohnly",
-    name: "Wohnly",
-    what: "Household app for shared expenses, chores, shopping lists and calendars.",
-    detail:
-      "One TypeScript codebase for iOS, iPadOS, Android, macOS, Windows and the web. Titles and descriptions are encrypted on the device before they reach the server. It began as a progressive web app, and I rebuilt it as a native app to learn what publishing in the app stores takes.",
-    year: "2026",
-    context: "Personal · App Store and Microsoft Store",
-    stack: ["Expo", "React Native", "Tauri", "Hono", "Prisma", "PostgreSQL"],
-    links: [
-      { label: "Website", href: "https://wohnly.app/" },
-      { label: "App Store", href: "https://apps.apple.com/app/wohnly/id6761035211" },
-      { label: "Microsoft Store", href: "https://apps.microsoft.com/detail/9P5JTRSRMJPB" },
-      { label: "Code", href: gh("wohnly-app") },
-    ],
-  },
-  {
     id: "financeapp",
     name: "FinanceApp",
     what: "Market data, news sentiment and portfolio tools in one dashboard.",
@@ -146,7 +154,7 @@ export const personalProjects: CodingProject[] = [
     name: "Drone document wallet",
     what: "Phone-friendly document viewer for drone pilots stopped by authorities.",
     detail:
-      "The passphrase is checked on the server and the real documents are only served to a signed session. Visitors can open fictional sample documents with the passphrase demo.",
+      "The passphrase is checked on the server and the real documents are only served to a signed session. To look around, enter the passphrase \"demo\". It opens fictional sample documents.",
     year: "2025",
     context: "Personal · live, demo passphrase: demo",
     stack: ["Next.js", "TypeScript"],

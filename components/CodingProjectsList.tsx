@@ -53,17 +53,31 @@ function ProjectIcon({ project }: { project: CodingProject }) {
   );
 }
 
-function ProjectCard({ project }: { project: CodingProject }) {
+function ProjectCard({
+  project,
+  first,
+}: {
+  project: CodingProject;
+  first: boolean;
+}) {
   return (
-    <article className="project-card" aria-labelledby={`${project.id}-title`}>
+    <article
+      id={project.id}
+      className="project-card"
+      aria-labelledby={`${project.id}-title`}>
       {project.image && (
         <Image
           className="project-shot"
           src={project.image}
-          alt={`Screenshot of the ${project.name} home page`}
+          alt={
+            project.imageAlt ?? `Screenshot of the ${project.name} home page`
+          }
           width={720}
           height={360}
           sizes="(max-width: 900px) calc(100vw - 80px), 560px"
+          // The first card's image is the largest element on a phone's first screen.
+          loading={first ? "eager" : "lazy"}
+          fetchPriority={first ? "high" : undefined}
         />
       )}
       <header>
@@ -97,8 +111,12 @@ export default function CodingProjectsList() {
           Selected
         </h2>
         <div className="project-grid">
-          {selectedProjects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+          {selectedProjects.map((project, index) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              first={index === 0}
+            />
           ))}
         </div>
       </section>
@@ -113,6 +131,9 @@ export default function CodingProjectsList() {
               <div>
                 <h3>{project.name}</h3>
                 <p className="project-what">{project.what}</p>
+                {project.detail && (
+                  <p className="project-detail">{project.detail}</p>
+                )}
                 <p className="project-meta">
                   {project.year} · {project.stack.join(" · ")}
                 </p>

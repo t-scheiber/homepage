@@ -161,7 +161,12 @@ export default function PlatformDemo() {
           <strong>{samples[sample].title}</strong>
           <code>feature/invoice-query</code>
         </div>
-        <pre className="demo-code demo-diff">
+        <pre
+          className="demo-code demo-diff"
+          role="region"
+          aria-label="Changed code"
+          tabIndex={0}
+        >
           <code>
             {lines.map((line, index) => (
               <span

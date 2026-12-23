@@ -28,7 +28,13 @@ export default function SiteHeader() {
           <Link
             key={href}
             href={href}
-            aria-current={pathname === href ? "page" : undefined}
+            aria-current={
+              pathname === href
+                ? "page"
+                : pathname?.startsWith(`${href}/`)
+                  ? true
+                  : undefined
+            }
           >
             {label}
           </Link>

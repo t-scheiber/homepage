@@ -45,6 +45,31 @@
       "upstreamBlob": "821a3dac22aff15a1f1c9689a1d79c45bb58ca39",
       "bytes": 4399,
       "sha256": "b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d"
+    },
+    {
+      "path": "app/fonts/og/Inter-400.ttf",
+      "derivedFrom": "app/fonts/Inter-variable.ttf",
+      "tool": "fonttools 4.69.1 varLib.instancer wght=400 opsz=28, then pyftsubset",
+      "unicodes": "U+0020-007E,U+00A0-00FF,U+2010-2027,U+2190-2193",
+      "layoutFeatures": "kern,liga,ccmp",
+      "bytes": 33224,
+      "sha256": "ac76ec2f9e4fd9aab960b569d704ed85c10df9b1a22fe3e00a82abc4af58c90e"
+    },
+    {
+      "path": "app/fonts/og/Inter-600.ttf",
+      "derivedFrom": "app/fonts/Inter-variable.ttf",
+      "tool": "fonttools 4.69.1 varLib.instancer wght=600 opsz=28, then pyftsubset",
+      "unicodes": "U+0020-007E,U+00A0-00FF,U+2010-2027,U+2190-2193",
+      "layoutFeatures": "kern,liga,ccmp",
+      "bytes": 33316,
+      "sha256": "83d0ec4137df9cef48a131025b0f2f144da31b1e82a6576d47368f3ec77238e8"
+    },
+    {
+      "path": "app/fonts/og/JetBrainsMono-500.ttf",
+      "derivedFrom": "app/fonts/JetBrainsMono-latin.woff2",
+      "tool": "fonttools 4.69.1 decompressed, then varLib.instancer wght=500",
+      "bytes": 51752,
+      "sha256": "8cf93029a924f4175b139d428376beac371829293d837581252cd7dd80c6f643"
     }
   ]
 }

@@ -40,7 +40,7 @@ test("home trace blocks an incomplete address and never buys a second label", as
   assert.match(status(view), /No second label was created/);
   assert.equal(view.container.querySelectorAll('[data-done="true"]').length, 3);
   const link = view.container.querySelector(
-    'a[href="/workprojects#equipment"]',
+    'a[href="/workprojects/equipment-handover"]',
   );
   assert.ok(link, "the widget links to the full demo");
 });

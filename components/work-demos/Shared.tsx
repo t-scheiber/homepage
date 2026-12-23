@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
-// One live region per demo frame stays mounted (see WorkShowcase). Each visible
+// One live region per demo frame stays mounted (see DemoFrame). Each visible
 // status publishes its text there, so screen readers announce every change even
 // when the visible status element itself is newly rendered.
 export const DemoAnnouncer = createContext<(message: string) => void>(() => {});
@@ -21,7 +21,7 @@ export interface TraceEntry {
   tone: TraceTone;
 }
 
-// The "Under the hood" panel in WorkShowcase. Demos call the logger from event
+// The "Under the hood" panel in DemoFrame. Demos call the logger from event
 // handlers (never from effects) to show what the real system does at that step:
 // which component acted, what it checked and what it refused to do.
 export const DemoTrace = createContext<

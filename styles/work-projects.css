@@ -20,7 +20,6 @@
   gap: 40px;
   padding-bottom: 46px;
   border-bottom: 1px solid var(--line);
-  margin-bottom: 42px;
 }
 .work-intro h1 {
   margin: 0;
@@ -71,17 +70,29 @@
   position: sticky;
   top: 28px;
 }
-.work-selector-label {
-  font-size: 15px;
-  color: var(--muted);
-  margin: 0 0 16px;
+.work-selector-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: -10px 0 8px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--accent);
+}
+.work-selector-back:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .work-selector-list {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.work-selector-list button {
+.work-selector-list a {
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr);
   align-items: baseline;
@@ -96,45 +107,38 @@
     background-color 160ms,
     border-color 160ms;
 }
-.work-selector-list button span {
+.work-selector-list a span {
   font-size: 15px;
   font-weight: 550;
   line-height: 1.35;
 }
-.work-selector-list button small {
+.work-selector-list a small {
   font-size: 12px;
   color: var(--muted);
 }
-.work-selector-list button:hover {
+.work-selector-list a:hover {
   background: var(--hover);
 }
-.work-selector-list button[aria-pressed="true"] {
+.work-selector-list a[aria-current] {
   background: var(--surface);
   border-color: var(--control-border);
 }
-.work-selector-list button[aria-pressed="true"] span,
-.work-selector-list button[aria-pressed="true"] small {
+.work-selector-list a[aria-current] span,
+.work-selector-list a[aria-current] small {
   color: var(--accent);
 }
-.work-selector-note {
-  font-size: 14px;
-  color: var(--muted);
-  line-height: 1.7;
-  margin: 24px 12px 0;
-  max-width: 25ch;
-}
-.work-selected {
+.work-case {
   min-width: 0;
 }
 .work-selected-header {
   margin-bottom: 24px;
 }
-.work-selected-header h2 {
-  margin: 0 0 12px;
-  font-size: clamp(1.6rem, 2.3vw, 2.15rem);
-  line-height: 1.2;
-  letter-spacing: -0.03em;
-  font-weight: 550;
+.work-selected-header h1 {
+  margin: 0 0 14px;
+  font-size: clamp(2rem, 3.3vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  font-weight: 600;
   text-wrap: balance;
 }
 .work-selected-header p {
@@ -159,7 +163,10 @@
   border-bottom: 1px solid var(--line);
   font-size: 14px;
 }
-.work-demo-toolbar > span {
+.work-demo-toolbar h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -197,16 +204,89 @@
   padding: 14px 24px;
   color: var(--muted);
 }
-.work-selected-header h2:focus {
+.work-selected {
+  scroll-margin-top: 24px;
+}
+.work-selected-header h1:focus {
   outline: none;
 }
-.work-selected-header h2:focus-visible {
+.work-selected-header h1:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 6px;
   border-radius: 4px;
 }
-.work-selected {
-  scroll-margin-top: 24px;
+/* Index of case studies on /workprojects. */
+.work-cases {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.work-cases a {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 0.9fr) minmax(0, 2fr) minmax(0, 0.85fr) 20px;
+  gap: 24px;
+  align-items: center;
+  min-height: 116px;
+  padding: 22px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.work-cases small,
+.work-cases-skills {
+  font-size: 13px;
+  color: var(--muted);
+}
+.work-cases h3 {
+  margin: 0;
+  font-size: clamp(19px, 1.55vw, 22px);
+  font-weight: 550;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+.work-cases p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.work-cases svg {
+  color: var(--accent);
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.work-cases a:is(:hover, :focus-visible) {
+  background-color: var(--hover);
+  opacity: 1;
+}
+.work-cases a:is(:hover, :focus-visible) h3 {
+  color: var(--accent);
+}
+.work-cases a:is(:hover, :focus-visible) svg {
+  transform: translateX(4px);
+}
+@media (max-width: 1000px) {
+  .work-cases a {
+    grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1.9fr) 20px;
+    gap: 18px;
+  }
+  .work-cases-skills {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .work-cases a {
+    grid-template-columns: 24px minmax(0, 1fr) 20px;
+    gap: 8px 10px;
+    padding: 20px 0;
+  }
+  .work-cases p {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-cases svg {
+    transition: none;
+  }
 }
 .work-stack {
   display: flex;
@@ -377,7 +457,8 @@
   gap: 10px;
   font-size: 14px;
   line-height: 1.65;
-  margin: 20px 0;
+  margin: 9px 0;
+  padding: 11px 0;
   cursor: pointer;
 }
 .demo-check input,
@@ -795,6 +876,10 @@ details[open] .work-index-plus {
 .work-page-footer a {
   flex-shrink: 0;
 }
+.work-case .work-page-footer {
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
 @media (max-width: 1100px) {
   .work-showcase {
     grid-template-columns: 184px minmax(0, 1fr);
@@ -812,12 +897,11 @@ details[open] .work-index-plus {
   }
   .work-selector {
     position: static;
+    min-width: 0;
   }
-  .work-selector-note {
-    display: none;
-  }
-  .work-selector-label {
-    margin-bottom: 10px;
+  .work-selector-back {
+    margin-bottom: 0;
+    padding: 0;
   }
   .work-selector-list {
     flex-direction: row;
@@ -832,7 +916,7 @@ details[open] .work-index-plus {
   .work-selector-list::-webkit-scrollbar {
     display: none;
   }
-  .work-selector-list button {
+  .work-selector-list a {
     flex: 0 0 auto;
     scroll-snap-align: center;
     grid-template-columns: auto auto;
@@ -840,7 +924,7 @@ details[open] .work-index-plus {
     padding: 9px 14px;
     min-height: 44px;
   }
-  .work-selector-list button span {
+  .work-selector-list a span {
     font-size: 14px;
     white-space: nowrap;
   }
@@ -873,7 +957,6 @@ details[open] .work-index-plus {
     grid-template-columns: 1fr;
     gap: 22px;
     padding-bottom: 28px;
-    margin-bottom: 28px;
   }
   .work-intro h1 {
     max-width: 14ch;
@@ -882,8 +965,8 @@ details[open] .work-index-plus {
   .work-intro p {
     margin-bottom: 10px;
   }
-  .work-selected-header h2 {
-    font-size: 26px;
+  .work-selected-header h1 {
+    font-size: 32px;
   }
   .work-selected-header p {
     font-size: 16px;
@@ -897,7 +980,7 @@ details[open] .work-index-plus {
     gap: 8px;
     font-size: 13px;
   }
-  .work-demo-toolbar > span {
+  .work-demo-toolbar h2 {
     gap: 6px;
   }
   .work-demo-toolbar button {
@@ -987,14 +1070,16 @@ details[open] .work-index-plus {
 }
 
 .work-selected-context,
-.work-demo-toolbar > span,
+.work-demo-toolbar h2,
 .work-demo-footnote,
-.work-selector-label,
+.work-selector-back,
 .work-selector-list small,
+.work-cases small,
+.work-cases-skills,
 .work-index-category,
 .work-stack,
 .demo-caption,
-.work-flow figcaption,
+.work-flow h2,
 .work-flow li strong,
 .work-trace,
 .work-option-verdict,
@@ -1046,6 +1131,12 @@ details[open] .work-index-plus {
   }
 }
 
+.work-selected-header .work-selected-context {
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: var(--accent);
+}
+
 /* Case-study layout: problem, flow, demo with trace, options, results. */
 .work-selected-context {
   display: flex;
@@ -1062,10 +1153,10 @@ details[open] .work-index-plus {
   padding: 22px 0 26px;
   border-top: 1px solid var(--line);
 }
-.work-brief h3,
-.work-options h3,
-.work-results h3,
-.work-flow figcaption {
+.work-brief h2,
+.work-options h2,
+.work-results h2,
+.work-flow h2 {
   margin: 0 0 10px;
   font-size: 13px;
   font-weight: 600;
@@ -1105,6 +1196,9 @@ details[open] .work-index-plus {
 }
 .work-flow {
   margin: 0 0 22px;
+}
+.work-flow h2 {
+  margin-bottom: 22px;
 }
 .work-flow ol {
   display: grid;
@@ -1304,7 +1398,7 @@ details[open] .work-index-plus {
   gap: 12px;
   margin-top: 36px;
 }
-.work-pager button {
+.work-pager a {
   display: grid;
   gap: 4px;
   text-align: left;
@@ -1317,10 +1411,10 @@ details[open] .work-index-plus {
     border-color 160ms,
     background-color 160ms;
 }
-.work-pager button:last-child {
+.work-pager a:last-child {
   text-align: right;
 }
-.work-pager button:hover {
+.work-pager a:hover {
   border-color: var(--control-border);
   background: var(--hover);
 }
@@ -1328,10 +1422,10 @@ details[open] .work-index-plus {
   font-size: 12px;
   color: var(--muted);
 }
-.work-pager button:first-child small::before {
+.work-pager a:first-child small::before {
   content: "← ";
 }
-.work-pager button:last-child small::after {
+.work-pager a:last-child small::after {
   content: " →";
 }
 .work-pager span {

@@ -133,7 +133,7 @@ The homepage pairs the name with an 18 to 21px introduction. At 600px and below,
 
 JetBrains Mono (a 400 to 600 weight Latin subset, loaded as `--font-mono`) marks status and metadata only: eyebrows, dates, demo context lines, toolbar labels, decision-record terms, credential group titles and stack lists. Headings and body copy stay in Inter. Mono labels use 12 to 13px with little or no tracking.
 
-The work page has its own heading proportions. Its main heading uses `clamp(2.6rem, 4.5vw, 4.25rem)`, weight 600 and a 1.06 line height. Demo titles use 17px, weight 600 and a 1.4 line height. Supporting demo copy ranges from 11px to 14px. Inputs increase to 16px on narrow screens. These are work-page notes, not replacement global type roles.
+The work page has its own heading proportions. Case-study titles use `clamp(2rem, 3.3vw, 3rem)`, weight 600 and a 1.12 line height. The index heading uses `clamp(2.6rem, 4.5vw, 4.25rem)`, weight 600 and a 1.06 line height. Demo titles use 17px, weight 600 and a 1.4 line height. Supporting demo copy ranges from 11px to 14px. Inputs increase to 16px on narrow screens. These are work-page notes, not replacement global type roles.
 
 ## Layout
 
@@ -141,7 +141,7 @@ The shared header, footer and homepage use a 1200px maximum container and 32px s
 
 On the homepage, the work and CV links follow the introduction. The portrait stays alongside the name on phones. At 820px and below, the shipping diagram moves above the form. A native radio group switches the project list between Work, Apps and Websites.
 
-The work page uses a 1280px maximum with 40px side gutters, reduced to 24px below 1100px and 20px below 600px. Its desktop selector occupies 206px beside the demo, with a 44px gap. At 900px it becomes a native selector above the demo. At 600px the demo's main and supporting columns stack. Contribution notes and further-project disclosures follow the same responsive reading order.
+The work page uses a 1280px maximum with 40px side gutters, reduced to 24px below 1100px and 20px below 600px. The index lists the case studies as rows, like the homepage project list. On a case study, the picker occupies 206px beside the text, with a 44px gap. At 900px it becomes a scrolling chip row above the title. At 600px the demo's main and supporting columns stack. Contribution notes and further-project disclosures follow the same responsive reading order.
 
 Spacing values in the frontmatter capture recurring gaps and padding. Existing CSS uses additional context-specific dimensions; the recorded subset is not an exhaustive spacing scale.
 
@@ -173,7 +173,7 @@ The shared focus rule gives links, buttons and selects a two-pixel accent outlin
 
 ### Navigation
 
-Shared navigation uses muted text at rest and accent text with a hover fill for hovered and current links. The work selector uses numbered buttons with `aria-pressed` state. Below 900px the same buttons become a horizontally scrolling chip row. Previous and Next buttons sit at the end of each case study. The selected demo survives unrelated page anchors; changing demos or using Reset clears its local state.
+Shared navigation uses muted text at rest and accent text with a hover fill for hovered and current links. The case-study picker uses numbered links with `aria-current`. Below 900px the same links become a horizontally scrolling chip row. Previous and Next links sit at the end of each case study. Opening another case study or using Reset clears the demo's local state.
 
 ### Cards / Containers
 

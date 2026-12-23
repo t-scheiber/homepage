@@ -221,7 +221,12 @@ export default function DevicesDemo() {
           </ol>
         )}
         {appsFailed && (
-          <pre className="demo-code demo-log" aria-label="VPN client install log">
+          <pre
+            className="demo-code demo-log"
+            role="region"
+            aria-label="VPN client install log"
+            tabIndex={0}
+          >
             <code>
               {
                 "VPN client 4.2 · install\nexit code   1603\ndetection   file vpn.exe not found\nresult      failed, other apps continue"

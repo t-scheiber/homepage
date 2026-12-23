@@ -1,19 +1,24 @@
 import { memo } from "react";
-import { SOCIAL_LINKS } from "@/lib/constants";
+import { SITE_URL, SOCIAL_LINKS } from "@/lib/constants";
 import masterCV from "@/lib/professional-profile.json";
 
 // JSON-LD Structured Data for SEO
 function StructuredData() {
+  // Only a job without an end date counts as current, so the data stays correct
+  // when a position ends without a new deploy.
+  const current = masterCV.profile.employment.find((job) => !job.end);
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: masterCV.profile.name,
     description: masterCV.profile.headline,
-    jobTitle: masterCV.profile.employment[0].title,
-    worksFor: { '@type': 'Organization', name: masterCV.profile.employment[0].employer },
+    ...(current ? { jobTitle: current.title } : {}),
+    ...(current && current.employer !== 'Self-employed'
+      ? { worksFor: { '@type': 'Organization', name: current.employer } }
+      : {}),
     homeLocation: { '@type': 'Place', name: masterCV.profile.location },
     alumniOf: { '@type': 'CollegeOrUniversity', name: 'FH Technikum Wien' },
-    url: process.env.NEXT_PUBLIC_SITE_URL || 'https://thomasscheiber.com',
+    url: SITE_URL,
     sameAs: [
       SOCIAL_LINKS.linkedin,
       SOCIAL_LINKS.github,

@@ -13,9 +13,9 @@ test("project categories keep the relevant links and leave the demo alone", asyn
     [...projects.querySelectorAll("a")].map((a) => a.getAttribute("href"));
   assert.ok(category("Work").checked);
   assert.deepEqual(links(), [
-    "/workprojects#platform",
-    "/workprojects#support",
-    "/workprojects#devices",
+    "/workprojects/ai-code-reviewer",
+    "/workprojects/ai-support-drafts",
+    "/workprojects/laptop-provisioning",
     "/workprojects",
   ]);
 
@@ -25,7 +25,7 @@ test("project categories keep the relevant links and leave the demo alone", asyn
   await view.click(category("Apps"));
   assert.deepEqual(links(), [
     "/codingprojects#wohnly",
-    "/codingprojects#ai-video-title",
+    "/codingprojects#ai-video",
     "/codingprojects#rock-paper-scissors",
     "/codingprojects",
   ]);

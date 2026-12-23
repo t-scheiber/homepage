@@ -1,6 +1,6 @@
 # Work projects
 
-The `/workprojects` page presents nine case studies and eight further project summaries. Each case study follows the same order: the problem, the constraints, how the real system works, an interactive rebuild with an "Under the hood" trace, the options weighed (ruled out and chosen), what was built, what shipped and how it was checked. The homepage and sitemap link to the page.
+The `/workprojects` page lists nine case studies and eight further project summaries. Each case study has its own page at `/workprojects/<slug>`, with the slug set in `lib/work-projects.ts`. Do not change a slug once it is published. Each case study follows the same order: the problem, the constraints, how the real system works, an interactive rebuild with an "Under the hood" trace, the options weighed (ruled out and chosen), what was built, what shipped and how it was checked. The homepage and sitemap link to the page.
 
 ## Content and confidentiality
 
@@ -14,7 +14,7 @@ All demo interfaces are original, simplified reconstructions. They use fictional
 
 ## Interactive demos
 
-`components/WorkShowcase.tsx` selects a case study through a shareable URL fragment. One picker serves every width: a vertical list on desktop, a scrolling row of chips on phones. Previous and Next buttons step through the case studies. Each component in `components/work-demos/` keeps its own local state; switching or resetting a demo clears that state and the trace. No demo calls a work API, AI provider, calendar, shipping carrier or identity service.
+One picker serves every width: a vertical list on desktop, a scrolling row of chips on phones. Previous and Next links step through the case studies. `components/DemoFrame.tsx` wraps the demo with its toolbar, trace and live region. Each component in `components/work-demos/` keeps its own local state; opening another case study or resetting the demo clears that state and the trace. No demo calls a work API, AI provider, calendar, shipping carrier or identity service.
 
 Demos write to the trace with `useTrace()` from `Shared.tsx`, only from event handlers. Each line names the component that acted (`form`, `server`, `worker`, `carrier`, and so on) and says what it checked, recorded or refused.
 

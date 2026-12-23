@@ -9,6 +9,7 @@ import ParticlesLoader from "@/components/ParticlesLoader";
 import StructuredData from "@/components/StructuredData";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
+import { SITE_URL } from "@/lib/constants";
 import { themeInitScript } from "@/lib/theme-init";
 
 // Latin subset of the upstream Inter variable font (see app/fonts/provenance.json).
@@ -41,10 +42,10 @@ export const viewport: Viewport = {
 };
 
 const description =
-  "Thomas Scheiber builds automation and AI tooling for internal operations at Refurbed in Vienna, including an AI pull-request reviewer. Try interactive reconstructions of his work.";
+  "Thomas Scheiber builds automation and AI tooling for IT teams in Vienna. Try interactive rebuilds of the internal tools he worked on at Refurbed, including an AI pull-request reviewer.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://thomasscheiber.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Thomas Scheiber, automation & AI tooling",
     template: "%s | Thomas Scheiber",
@@ -114,7 +115,12 @@ export default function RootLayout({
     >
       <head>
         <StructuredData />
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {/* Cloudflare Rocket Loader delays scripts until after the first paint,
+            which flashed the wrong theme. data-cfasync opts this one out. */}
+        <script
+          data-cfasync="false"
+          dangerouslySetInnerHTML={{ __html: themeInitScript }}
+        />
       </head>
       <body className={inter.className}>
         <a href="#main-content" className="skip-link">
