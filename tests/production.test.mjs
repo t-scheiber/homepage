@@ -71,4 +71,30 @@ test('the production server serves all pages, exact original PDFs, assets, healt
   const optimized=await get('/_next/image?url='+encodeURIComponent('/files/portrait.jpg')+'&w=640&q=75');
   assert.equal(optimized.status,200);assert.match(optimized.headers['content-type'],/image\/(?:jpeg|webp|avif)/);assert.ok(optimized.bytes.length>0);
   assert.equal((await get('/maintenance-missing-route')).status, 404);
+
+  for (const header of ['content-security-policy', 'x-frame-options', 'x-content-type-options', 'referrer-policy', 'permissions-policy'])
+    assert.ok(home.headers[header], `${header} is sent`);
+  assert.match(html, /<script[^>]*data-cfasync="false"[^>]*>\(\(\) => \{/, 'the theme script opts out of Rocket Loader');
+  const person = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+  const {profile} = JSON.parse(readFileSync('lib/professional-profile.json', 'utf8'));
+  assert.ok(!person.worksFor || profile.employment.some(job => !job.end && job.employer === person.worksFor.name), 'an ended job is not published as current');
+
+  // Every page in the sitemap exists, names itself as canonical and has its own title and share image.
+  const sitemap = (await get('/sitemap.xml')).bytes.toString();
+  const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]).pathname);
+  assert.equal(paths.length, 14);
+  const titles = new Set(), images = new Set();
+  for (const path of paths) {
+    const page = await get(path); assert.equal(page.status, 200, path);
+    const source = page.bytes.toString();
+    assert.equal(new URL(source.match(/rel="canonical" href="([^"]+)"/)[1]).pathname, path);
+    assert.equal((source.match(/<h1\b/g) || []).length, 1, `${path} has one h1`);
+    titles.add(source.match(/<title>([^<]+)/)[1]);
+    const image = new URL(source.match(/property="og:image" content="([^"]+)"/)[1]);
+    images.add(image.pathname);
+    const shared = await get(image.pathname + image.search);
+    assert.equal(shared.status, 200, `${path} share image`); assert.match(shared.headers['content-type'], /image\/png/);
+  }
+  assert.equal(titles.size, paths.length); assert.equal(images.size, paths.length);
+  assert.equal((await get('/workprojects/missing-case-study')).status, 404);
 });

@@ -185,7 +185,12 @@ export default function TrainingDemo() {
       </div>
       <div className="demo-aside">
         <h4>An example to reason about</h4>
-        <pre className="demo-code">
+        <pre
+          className="demo-code"
+          role="region"
+          aria-label="Example"
+          tabIndex={0}
+        >
           <code>{exercise.code}</code>
         </pre>
         <p className="demo-caption">

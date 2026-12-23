@@ -1,41 +1,12 @@
-// Simple service worker for offline caching
-const CACHE_NAME = 'homepage-v2.1.0';
-const urlsToCache = [
-  '/',
-  '/files/abstract-background.jpg',
-  '/files/portrait.jpg',
-  '/files/coding.png',
-  '/files/certificates.png',
-  '/files/Wordpress-Logo.svg',
-];
-
-self.addEventListener('install', (event) => {
+// Early versions of this site shipped a cache-first service worker. Nothing
+// registers it any more. This replacement clears its cache and removes it from
+// browsers that still have it, so they stop seeing old pages.
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(urlsToCache);
-    })
+    caches
+      .keys()
+      .then((names) => Promise.all(names.map((name) => caches.delete(name))))
+      .then(() => self.registration.unregister()),
   );
 });
-
-self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request).then((response) => {
-      return response || fetch(event.request);
-    })
-  );
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
-            return caches.delete(cacheName);
-          }
-        })
-      );
-    })
-  );
-});
-

@@ -27,7 +27,7 @@ const groups: { name: string; link: string; href: string; items: Project[] }[] =
           description:
             "Checks each finding against the code that changed and skips duplicate comments.",
           tech: "Python, OpenAI, SQLite",
-          href: "/workprojects#platform",
+          href: "/workprojects/ai-code-reviewer",
           icon: "M7 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm0 20a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM4 9v14m24 3a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm-3-3v-4a5 5 0 0 0-5-5h-8m4-4-4 4 4 4m5-12 3 3 6-7",
         },
         {
@@ -35,7 +35,7 @@ const groups: { name: string; link: string; href: string; items: Project[] }[] =
           description:
             "Drafts replies for staff to review. When a ticket reopens, its fix drops out of future drafts.",
           tech: "PHP, osTicket, Python",
-          href: "/workprojects#support",
+          href: "/workprojects/ai-support-drafts",
           icon: "M5 4h22a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H13l-8 6v-6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM9 11h14m-14 5h8",
         },
         {
@@ -43,7 +43,7 @@ const groups: { name: string; link: string; href: string; items: Project[] }[] =
           description:
             "Sets up Windows over the network and records which apps failed to install and why.",
           tech: "Intune, PowerShell",
-          href: "/workprojects#devices",
+          href: "/workprojects/laptop-provisioning",
           icon: "M5 22V6h22v16M1 22h30l-3 5H4ZM12 14l3 3 6-7",
         },
       ],
@@ -59,14 +59,14 @@ const groups: { name: string; link: string; href: string; items: Project[] }[] =
             "A shared place for household expenses, shopping lists, chores and calendars.",
           tech: "React Native, Tauri",
           href: "/codingprojects#wohnly",
-          icon: "M2 14 16 3l14 11M6 11v17h20V11M13 28V18h6v10",
+          image: "/files/projects/wohnly.webp",
         },
         {
           title: "AI video generation",
           description:
             "Choose a video model and see what a clip will cost before you generate it.",
           tech: "Next.js, TypeScript",
-          href: "/codingprojects#ai-video-title",
+          href: "/codingprojects#ai-video",
           image: "/files/projects/ai-video.webp",
         },
         {

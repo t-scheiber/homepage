@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';import test from 'node:test';import fs f
 import {applicationModule,render} from './component-harness.mjs';
 const {default:Home}=await applicationModule('app/page.tsx');
 const {default:PDFViewer}=await applicationModule('components/PDFViewer.tsx');
-const {default:TileLink}=await applicationModule('components/TileLink.tsx');
 const {default:CertificatesList}=await applicationModule('components/CertificatesList.tsx');
 test('home opens its existing CV, offers exact local download and closes by Escape or backdrop',async t=>{
  const view=await render(t,Home);assert.equal(view.container.querySelectorAll('h1').length,1);assert.equal(view.document.querySelector('[role="dialog"]'),null);
@@ -18,11 +17,21 @@ test('PDF viewer retains the document on inner clicks and closes only through it
  await view.click(view.document.querySelector('h2'));assert.equal(closes,0);await view.key('Enter');assert.equal(closes,0);await view.click(view.document.querySelector('button[aria-label="Close PDF viewer"]'));assert.equal(closes,1);
  await view.update({pdfUrl:'/files/pdf/fixture.pdf',isOpen:false,onClose:()=>closes++});assert.equal(view.container.childElementCount,0);await view.key('Escape');assert.equal(closes,1);
 });
-test('tile links preserve internal navigation, external isolation and direct downloads',async t=>{
- const common={label:'Fixture',imageSrc:'/files/fixture.png',imageAlt:'Fixture image',imageWidth:40,imageHeight:40};
- const view=await render(t,TileLink,{...common,href:'/certifications'});let link=view.container.querySelector('a');assert.equal(link.getAttribute('href'),'/certifications');assert.equal(link.getAttribute('target'),null);
- await view.update({...common,href:'https://example.invalid/',external:true});link=view.container.querySelector('a');assert.equal(link.getAttribute('target'),'_blank');assert.match(link.getAttribute('rel'),/noopener/);assert.match(link.getAttribute('rel'),/noreferrer/);
- await view.update({...common,href:'/files/pdf/fixture.pdf',download:'fixture.pdf'});link=view.container.querySelector('a');assert.equal(link.getAttribute('href'),'/files/pdf/fixture.pdf');assert.equal(link.getAttribute('download'),'fixture.pdf');
+test('project rows show the detail text a visitor needs to open the demos',async t=>{
+ const {default:CodingProjectsList}=await applicationModule('components/CodingProjectsList.tsx');
+ const view=await render(t,CodingProjectsList);
+ assert.match(view.container.querySelector('#drone-wallet').textContent,/enter the passphrase "demo"/);
+ for(const id of ['wohnly','ai-video','rock-paper-scissors'])assert.ok(view.container.querySelector('#'+id),'the home page links to #'+id);
+});
+test('experience lists every role from the CV export with its dates',async t=>{
+ const {default:Experience}=await applicationModule('components/Experience.tsx');
+ const {profile}=JSON.parse(fs.readFileSync('lib/professional-profile.json','utf8'));
+ const view=await render(t,Experience),items=[...view.container.querySelectorAll('li')];
+ assert.equal(items.length,profile.employment.length);
+ profile.employment.forEach((job,i)=>{
+  assert.ok(items[i].textContent.includes(job.title)&&items[i].textContent.includes(job.employer));
+  assert.deepEqual([...items[i].querySelectorAll('time')].map(node=>node.getAttribute('datetime')),[job.start,job.end].filter(Boolean));
+ });
 });
 test('all existing certificate links point to preserved local PDFs',async t=>{
  const view=await render(t,CertificatesList),links=[...view.container.querySelectorAll('a')];assert.equal(links.length,10);

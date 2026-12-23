@@ -232,7 +232,7 @@ export default function HomeTrace() {
         </form>
         <div className="shipment-footer">
           <p>Fictional data. Runs in your browser.</p>
-          <Link href="/workprojects#equipment">
+          <Link href="/workprojects/equipment-handover">
             Full demo <ArrowIcon />
           </Link>
         </div>

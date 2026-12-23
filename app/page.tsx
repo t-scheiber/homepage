@@ -5,6 +5,7 @@ import ArrowIcon from "@/components/ArrowIcon";
 import CvButton from "@/components/CvButton";
 import HomeTrace from "@/components/HomeTrace";
 import HomeProjects from "@/components/HomeProjects";
+import Experience from "@/components/Experience";
 import { SOCIAL_LINKS } from "@/lib/constants";
 
 export const metadata: Metadata = {
@@ -102,6 +103,7 @@ export default function Home() {
 
       <HomeTrace />
       <HomeProjects />
+      <Experience />
 
       <section className="home-about" aria-labelledby="home-about-title">
         <h2 id="home-about-title">About me</h2>

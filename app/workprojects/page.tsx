@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import WorkShowcase from "@/components/WorkShowcase";
+import LegacyCaseLinks from "@/components/LegacyCaseLinks";
 import ArrowIcon from "@/components/ArrowIcon";
-import { furtherProjects } from "@/lib/work-projects";
+import { furtherProjects, workHref, workProjects } from "@/lib/work-projects";
 import { SOCIAL_LINKS } from "@/lib/constants";
 import "@/styles/work-projects.css";
 
@@ -23,25 +23,51 @@ export const metadata: Metadata = {
     description,
   },
 };
+const legacyRoutes = Object.fromEntries(
+  workProjects.map((project) => [project.id, workHref(project)]),
+);
+
 export default function WorkProjectsPage() {
   return (
     <main id="main-content" className="work-page">
+      <LegacyCaseLinks routes={legacyRoutes} />
       <header className="work-intro">
         <h1>Workflows you can try.</h1>
         <div>
           <p>
-            Since July 2024 I have built internal tools at Refurbed in a
-            two-person IT team, usually from the first idea through to
-            deployment. Each case study starts with the problem, lets you break
-            a rebuilt version with fictional data and shows what the real system
-            does underneath. Then it explains what I ruled out and why.
+            From July 2024 to December 2026 I built internal tools at Refurbed
+            in a two-person IT team, usually from the first idea through to
+            deployment. Pick one, read what went wrong before it existed, then
+            break a rebuilt version with fictional data. Each case study ends
+            with what I ruled out and why.
           </p>
           <a href="#more-work">
-            Browse more projects <ArrowIcon />
+            Browse smaller projects <ArrowIcon />
           </a>
         </div>
       </header>
-      <WorkShowcase />
+      <section aria-labelledby="case-studies-title">
+        <h2 id="case-studies-title" className="sr-only">
+          Case studies
+        </h2>
+        <ol className="work-cases">
+          {workProjects.map((project, index) => (
+            <li key={project.id}>
+              <Link href={workHref(project)}>
+                <small aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </small>
+                <h3>{project.shortTitle}</h3>
+                <p>{project.summary}</p>
+                <span className="work-cases-skills">
+                  {project.skills.slice(0, 3).join(", ")}
+                </span>
+                <ArrowIcon />
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
       <section
         id="more-work"
         className="work-further"

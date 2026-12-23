@@ -15,9 +15,7 @@ test("existing documents and public assets match the reviewed content manifest",
     const original = fs.readFileSync(asset.path);
     // Git may check out text assets with CRLF on Windows. Compare their canonical
     // LF content, while keeping every PDF, raster image and other binary exact.
-    const isText =
-      /\.(svg|txt|xml|js|json|webmanifest)$/.test(asset.path) ||
-      asset.path === "public/_headers";
+    const isText = /\.(svg|txt|xml|js|json|webmanifest)$/.test(asset.path);
     const bytes = isText
       ? Buffer.from(original.toString("utf8").replaceAll("\r\n", "\n"))
       : original;

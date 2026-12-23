@@ -1,19 +1,23 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { applicationModule, render, act } from "./component-harness.mjs";
-const { default: Showcase } = await applicationModule(
-  "components/WorkShowcase.tsx",
+const { createElement } = await import("react");
+const { default: CaseStudy } = await applicationModule(
+  "components/CaseStudy.tsx",
 );
-const titles = {
-  equipment: "Equipment handover",
-  platform: "AI code reviewer",
-  support: "AI support drafts",
-  devices: "Laptop provisioning",
-  lifecycle: "Employee lifecycle",
-  access: "Guest access",
-  connections: "OAuth broker",
-  scheduler: "Meeting scheduling",
-  training: "Git course",
+const { workProjects, workHref } = await applicationModule(
+  "lib/work-projects.ts",
+);
+const components = {
+  equipment: "EquipmentDemo",
+  platform: "PlatformDemo",
+  support: "SupportDemo",
+  devices: "DevicesDemo",
+  lifecycle: "LifecycleDemo",
+  access: "AccessDemo",
+  connections: "ConnectionsDemo",
+  scheduler: "SchedulerDemo",
+  training: "TrainingDemo",
 };
 const button = (view, text) =>
   [...view.container.querySelectorAll("button")].find(
@@ -31,19 +35,14 @@ const select = async (view, selector, value) =>
     field.value = value;
     field.dispatchEvent(new view.window.Event("change", { bubbles: true }));
   });
-const picker = (view, id) =>
-  [...view.container.querySelectorAll(".work-selector-list button")].find(
-    (node) => node.querySelector("span").textContent === titles[id],
+const demo = async (t, id) => {
+  const { default: Demo } = await applicationModule(
+    `components/work-demos/${components[id]}.tsx`,
   );
-const pick = async (view, id) => {
-  const node = picker(view, id);
-  assert.ok(node, id);
-  await view.click(node);
-};
-const demo = async (t, name) => {
-  const view = await render(t, Showcase);
-  await pick(view, name);
-  return view;
+  return render(t, CaseStudy, {
+    project: workProjects.find((project) => project.id === id),
+    children: createElement(Demo),
+  });
 };
 const status = (view) =>
   [...view.container.querySelectorAll(".demo-status")]
@@ -64,21 +63,41 @@ const type = (view, selector, value) =>
     field.dispatchEvent(new view.window.Event("input", { bubbles: true }));
   });
 
-test("every case study shows its problem, flow, options and a chosen option", async (t) => {
-  const view = await render(t, Showcase);
-  for (const id of Object.keys(titles)) {
-    await pick(view, id);
-    const text = view.container.textContent;
-    assert.match(text, /The problem/, id);
-    assert.equal(view.container.querySelectorAll(".work-flow li").length, 5, id);
-    assert.equal(
-      view.container.querySelectorAll('.work-options li[data-chosen="true"]').length,
-      1,
-      id,
+for (const [index, project] of workProjects.entries()) {
+  test(`${project.shortTitle} shows its problem, flow, options, trace and neighbours`, async (t) => {
+    const view = await demo(t, project.id);
+    const all = (selector) => [...view.container.querySelectorAll(selector)];
+    assert.equal(all("h1").length, 1);
+    assert.equal(all("h1")[0].textContent, project.title);
+    assert.match(view.container.textContent, /The problem/);
+    assert.equal(all(".work-flow li").length, 5);
+    assert.equal(all('.work-options li[data-chosen="true"]').length, 1);
+    assert.ok(all(".work-results li").length >= 3);
+    assert.match(all(".work-trace")[0].textContent, /Waiting for your first action/);
+    // Previous and Next wrap around the list.
+    const total = workProjects.length;
+    assert.deepEqual(
+      all(".work-pager a").map((link) => link.getAttribute("href")),
+      [workProjects[(index - 1 + total) % total], workProjects[(index + 1) % total]].map(workHref),
     );
-    assert.ok(view.container.querySelectorAll(".work-results li").length >= 3, id);
-    assert.match(view.container.querySelector(".work-trace").textContent, /Waiting for your first action/, id);
-  }
+    // Headings never skip a level.
+    const levels = all("h1, h2, h3, h4").map((node) => Number(node.tagName[1]));
+    levels.reduce((before, level) => {
+      assert.ok(level <= before + 1, `h${before} is followed by h${level}`);
+      return level;
+    });
+    // Code that can scroll sideways has to be reachable by keyboard.
+    for (const code of all("pre")) {
+      assert.equal(code.tabIndex, 0);
+      assert.ok(code.getAttribute("aria-label"));
+    }
+  });
+}
+
+test("every case study has its own readable address", () => {
+  const slugs = workProjects.map((project) => project.slug);
+  assert.equal(new Set(slugs).size, workProjects.length);
+  for (const slug of slugs) assert.match(slug, /^[a-z]+(?:-[a-z]+)*$/);
 });
 
 test("equipment suggests a fix, blocks malformed codes and refuses a retry while the label outcome is unknown", async (t) => {
@@ -292,46 +311,17 @@ test("training explains each wrong answer, including reset --hard, and gates adv
   assert.equal(button(view, "Check answer").disabled, true);
 });
 
-test("project selection updates the URL, responds to hash navigation and resets local demo state", async (t) => {
+test("reset clears the demo, its trace and announces it", async (t) => {
   const view = await demo(t, "support");
-  assert.equal(view.window.location.hash, "#support");
+  const live = () => view.container.querySelector('.work-demo-frame [role="status"]').textContent;
+  assert.match(live(), /^AI support drafts\. /);
   await click(view, "Generate sample draft");
-  const originalDraft = view.container.querySelector("textarea").value;
+  assert.ok(view.container.querySelector("textarea").value);
   assert.ok(trace(view).length > 0);
-  await act(async () => {
-    view.window.history.replaceState(null, "", "#more-work");
-    view.window.dispatchEvent(new view.window.Event("hashchange"));
-  });
-  assert.equal(
-    view.container.querySelector("textarea").value,
-    originalDraft,
-    "section navigation preserves the draft",
-  );
-  assert.equal(picker(view, "support").getAttribute("aria-pressed"), "true");
-  await act(async () => {
-    view.window.history.replaceState(null, "", "#equipment");
-    view.window.dispatchEvent(new view.window.Event("hashchange"));
-  });
-  assert.ok(view.container.querySelector("#equipment-postcode"));
-  assert.equal(trace(view), "", "switching demos clears the trace");
-  await pick(view, "support");
+  await click(view, "Reset demo");
   assert.equal(view.container.querySelector("textarea"), null);
-  assert.equal(
-    view.container.querySelectorAll('.work-selector-list button[aria-pressed="true"]').length,
-    1,
-  );
-});
-
-test("previous and next buttons step through the case studies and wrap around", async (t) => {
-  const view = await demo(t, "equipment");
-  await click(view, "NextAI code reviewer");
-  assert.equal(view.window.location.hash, "#platform");
-  await wait();
-  assert.equal(view.document.activeElement, view.container.querySelector("#selected-project-title"));
-  await click(view, "PreviousEquipment handover");
-  await click(view, "PreviousGit course");
-  assert.equal(view.window.location.hash, "#training");
-  assert.match(view.container.querySelector(".work-selected-context").textContent, /09 \/ 09/);
+  assert.equal(trace(view), "");
+  assert.match(live(), /Demo reset\./);
 });
 
 test("a demo action that disables itself hands focus to the next action and announces the change", async (t) => {
@@ -349,25 +339,4 @@ test("a demo action that disables itself hands focus to the next action and anno
   await click(view, "Follow the guest's link");
   await wait();
   assert.equal(view.document.activeElement, view.container.querySelector(".demo-status"));
-});
-
-test("selecting a case study focuses its heading and announces only the new scenario", async (t) => {
-  const view = await render(t, Showcase);
-  await pick(view, "connections");
-  const live = () => view.container.querySelector('.work-demo-frame [role="status"]').textContent;
-  assert.match(live(), /OAuth broker\. Connect the workspace/);
-  await pick(view, "training");
-  await wait();
-  assert.equal(view.document.activeElement, view.container.querySelector("#selected-project-title"));
-  assert.match(live(), /Git course\. Work through a short original Git exercise/);
-  assert.doesNotMatch(live(), /Connect the workspace/);
-  // Back/Forward notify the same store through popstate, without select().
-  for (const id of ["connections", "training"]) {
-    await act(async () => {
-      view.window.history.replaceState(null, "", `#${id}`);
-      view.window.dispatchEvent(new view.window.PopStateEvent("popstate"));
-    });
-  }
-  assert.match(live(), /Git course\. Work through a short original Git exercise/);
-  assert.doesNotMatch(live(), /Connect the workspace/);
 });

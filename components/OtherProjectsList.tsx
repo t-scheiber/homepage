@@ -12,7 +12,6 @@ export default function OtherProjectsList() {
             target="_blank"
             rel="noopener noreferrer"
             className="website-card"
-            aria-label={`${site.name}: ${site.what} (opens in new tab)`}
           >
             <span className="website-shot">
               {site.image ? (
@@ -39,6 +38,7 @@ export default function OtherProjectsList() {
               <span className="website-host">
                 {new URL(site.href).hostname.replace(/^www\./, "")}
                 <ArrowIcon external />
+                <span className="sr-only">(opens in new tab)</span>
               </span>
             </span>
           </a>

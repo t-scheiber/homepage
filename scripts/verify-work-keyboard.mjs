@@ -44,12 +44,8 @@ try {
     assert.ok(ready, "verification server is ready");
   }
   browser = await chromium.launch({ headless: true });
-  for (const [width, height, theme] of [
-    [390, 844, "light"],
-    [390, 844, "dark"],
-    [1440, 900, "light"],
-    [1440, 900, "dark"],
-  ]) {
+  // Each viewport and theme has its own browser context, so they run side by side.
+  const run = async ([width, height, theme]) => {
     const context = await browser.newContext({
       viewport: { width, height },
       colorScheme: theme,
@@ -148,17 +144,39 @@ try {
           });
       }
       await page.goto(baseURL + "/workprojects", { waitUntil: "networkidle" });
-      const ids = [
-        "equipment",
-        "platform",
-        "support",
-        "devices",
-        "lifecycle",
-        "access",
-        "connections",
-        "scheduler",
-        "training",
-      ];
+      const slugs = {
+        equipment: "equipment-handover",
+        platform: "ai-code-reviewer",
+        support: "ai-support-drafts",
+        devices: "laptop-provisioning",
+        lifecycle: "employee-lifecycle",
+        access: "guest-access",
+        connections: "oauth-broker",
+        scheduler: "meeting-scheduling",
+        training: "git-course",
+      };
+      const arrive = (id) =>
+        page.waitForFunction(
+          ({ path, start }) =>
+            location.pathname === path &&
+            document
+              .querySelector(".work-demo-frame [role=status]")
+              ?.textContent.startsWith(start),
+          {
+            path: `/workprojects/${slugs[id]}`,
+            start: {
+              equipment: "Equipment handover.",
+              platform: "AI code reviewer.",
+              support: "AI support drafts.",
+              devices: "Laptop provisioning.",
+              lifecycle: "Employee lifecycle.",
+              access: "Guest access.",
+              connections: "OAuth broker.",
+              scheduler: "Meeting scheduling.",
+              training: "Git course.",
+            }[id],
+          },
+        );
       // Type-ahead picks an option on a closed native select on every
       // platform; arrow keys open the menu instead in macOS Chromium.
       async function choose(locator, text) {
@@ -168,15 +186,39 @@ try {
       }
       const check = (name) => page.getByRole("checkbox", { name, exact: true });
       const radio = (name) => page.getByRole("radio", { name, exact: true });
-      // One picker at every width: a vertical list on desktop, a scrolling
-      // row of chips on phones. Both move focus to the case-study heading.
-      for (const [index, id] of ids.entries()) {
-        await key(page.locator(".work-selector-list button").nth(index));
-        await page.waitForFunction(
-          (expected) =>
-            location.hash === "#" + expected &&
-            document.activeElement?.id === "selected-project-title",
-          id,
+      // The first case study opens from the index. After that the picker in the
+      // shared layout leads to each one: a list on desktop, chips on phones.
+      for (const [index, id] of Object.keys(slugs).entries()) {
+        const links = page.locator(
+          index === 0 ? ".work-cases a" : ".work-selector-list a",
+        );
+        await tabTo(links.nth(index));
+        await page.keyboard.press("Enter");
+        await arrive(id);
+        await settle();
+        assert.equal(
+          await page
+            .locator('.work-selector-list a[aria-current="page"]')
+            .count(),
+          1,
+          "the picker marks the open case study",
+        );
+        // Arriving from another page starts at the top, before the skip link.
+        if (index > 0)
+          assert.ok(
+            await links
+              .nth(index)
+              .evaluate((node) => node === document.activeElement),
+            "the picker keeps focus between case studies",
+          );
+        assert.ok(
+          await page
+            .locator("#case-study-title")
+            .evaluate((node) => {
+              const { top, bottom } = node.getBoundingClientRect();
+              return top >= 0 && bottom <= innerHeight;
+            }),
+          "the title is in view after navigation",
         );
         const frame = page.locator(".work-demo-frame");
         assert.equal(
@@ -376,7 +418,6 @@ try {
           theme,
           demo: id,
           keyboardOnly: true,
-          headingFocus: true,
           stateFlow: "PASS",
           reset: "PASS",
         });
@@ -384,15 +425,21 @@ try {
           `PASS ${width} ${theme} ${id}: keyboard selection, state flow, focus and reset`,
         );
       }
-      await page.goBack();
-      await page.waitForFunction(() => location.hash === "#scheduler");
+      await tabTo(page.locator(".work-pager a").last());
+      await page.keyboard.press("Enter");
+      await arrive("equipment");
       await settle();
-      assert.match(
-        await page.locator(".work-demo-frame [role=status]").textContent(),
-        /Meeting scheduling\./,
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.id),
+        "case-study-title",
+        "Next moves focus to the new title",
       );
+      await page.goBack();
+      await arrive("training");
+      await page.goBack();
+      await arrive("scheduler");
       await page.goForward();
-      await page.waitForFunction(() => location.hash === "#training");
+      await arrive("training");
       await settle();
       const historyStatus = await page
         .locator(".work-demo-frame [role=status]")
@@ -402,11 +449,33 @@ try {
         /Git course\. Work through a short original Git exercise/,
       );
       assert.doesNotMatch(historyStatus, /Connect the workspace|revoked/);
+      // Addresses from before the case studies had their own pages.
+      for (const id of ["platform", "training"]) {
+        await page.goto(`${baseURL}/workprojects#${id}`);
+        await arrive(id);
+      }
+      await page.goto(`${baseURL}/workprojects#townhall`);
+      await settle();
+      assert.equal(new URL(page.url()).pathname, "/workprojects");
       assert.deepEqual(errors, [], "no browser runtime errors");
     } finally {
       await context.close();
     }
-  }
+  };
+  const settled = await Promise.allSettled(
+    [
+      [390, 844, "light"],
+      [390, 844, "dark"],
+      [1440, 900, "light"],
+      [1440, 900, "dark"],
+    ].map(run),
+  );
+  const failures = settled.filter(({ status }) => status === "rejected");
+  if (failures.length)
+    throw new AggregateError(
+      failures.map(({ reason }) => reason),
+      failures.map(({ reason }) => reason.stack).join("\n"),
+    );
   if (evidence)
     await writeFile(
       path.join(evidence, "keyboard-report.json"),

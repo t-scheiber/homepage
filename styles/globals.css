@@ -116,12 +116,11 @@
     pointer-events: none;
     contain: strict;
   }
-  .particles-layer #tsparticles,
   .particles-layer canvas {
-    position: absolute !important;
+    position: absolute;
     inset: 0;
-    width: 100% !important;
-    height: 100% !important;
+    width: 100%;
+    height: 100%;
   }
 }
 
