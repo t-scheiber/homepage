@@ -48,7 +48,7 @@ test("project categories keep the relevant links and leave the demo alone", asyn
   }
   assert.match(
     container.querySelector('[role="status"]').textContent,
-    /Shipment blocked/,
+    /fictional Austrian address/,
   );
   assert.ok(container.querySelector('a[href="/certifications"]'));
   assert.ok(container.querySelector('a[href^="mailto:"]'));

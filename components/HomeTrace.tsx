@@ -6,22 +6,35 @@ import { useFocusRescue } from "@/lib/use-focus-rescue";
 import ArrowIcon from "@/components/ArrowIcon";
 import ShipmentArt from "@/components/ShipmentArt";
 
+import OnboardingChoices, {
+  EquipmentOptions,
+} from "@/components/OnboardingChoices";
+import {
+  joiners,
+  carrierCities,
+  standardKit,
+  describeKit,
+} from "@/lib/onboarding";
+
 const stages = {
+  choosing: { step: 0, message: "", action: "Enter delivery address" },
+  pickup: { step: 1, message: "", action: "Start again" },
   editing: {
     step: 0,
     message:
-      "A new hire needs a laptop. Check the postal code before you buy a shipping label.",
+      "Try a fictional Austrian address. The demo checks the postal code against the city.",
     action: "Check address",
   },
   blocked: {
     step: 0,
     message:
-      "Shipment blocked. Austrian postal codes have four digits. No label was requested.",
+      "Shipment blocked. Enter a street and match a four-digit postal code to its city. No label was requested.",
     action: "Use a valid sample",
   },
   ready: {
     step: 1,
-    message: "Address accepted. Prepare a sample label for the laptop.",
+    message:
+      "Address accepted. Check the equipment list before preparing the label.",
     action: "Prepare sample label",
   },
   labelled: {
@@ -52,8 +65,13 @@ const stages = {
 type Stage = keyof typeof stages;
 
 export default function HomeTrace() {
-  const [code, setCode] = useState("10");
-  const [stage, setStage] = useState<Stage>("editing");
+  const [person, setPerson] = useState(joiners[0]);
+  const [kit, setKit] = useState(standardKit);
+  const { laptop } = kit;
+  const [street, setStreet] = useState("Example Street 12");
+  const [city, setCity] = useState("Wien");
+  const [code, setCode] = useState("1020");
+  const [stage, setStage] = useState<Stage>("choosing");
   const id = useId();
   const rootRef = useRef<HTMLElement>(null);
   useFocusRescue(rootRef);
@@ -61,18 +79,36 @@ export default function HomeTrace() {
   const warning =
     stage === "blocked" || stage === "uncertain" || stage === "prevented";
   const packed = step >= 2;
+  const choosing = stage === "choosing";
+  const validCode = /^\d{4}$/.test(code.trim()) && !!carrierCities[code.trim()];
+  const matches = validCode && carrierCities[code.trim()] === city.trim();
+  const steps = person.remote
+    ? ["Address", "Label", "Carrier"]
+    : ["Laptop", "Office pickup"];
 
   function reset() {
-    setCode("10");
-    setStage("editing");
+    setPerson(joiners[0]);
+    setKit(standardKit);
+    setStreet("Example Street 12");
+    setCity("Wien");
+    setCode("1020");
+    setStage("choosing");
   }
 
   function advance() {
     switch (stage) {
+      case "choosing":
+        setStage(person.remote ? "editing" : "pickup");
+        break;
+      case "pickup":
+        reset();
+        break;
       case "editing":
-        setStage(/^\d{4}$/.test(code.trim()) ? "ready" : "blocked");
+        setStage(street.trim() && matches ? "ready" : "blocked");
         break;
       case "blocked":
+        setStreet("Example Street 12");
+        setCity("Wien");
         setCode("1020");
         setStage("editing");
         break;
@@ -101,9 +137,19 @@ export default function HomeTrace() {
       ref={rootRef}
     >
       <div className="shipment-scene">
-        <ShipmentArt postcode={packed ? code.trim() : ""} />
-        <ol className="shipment-steps" aria-label="Shipment progress">
-          {["Address", "Label", "Carrier"].map((label, index) => (
+        {person.remote ? (
+          <ShipmentArt postcode={packed ? code.trim() : ""} />
+        ) : (
+          <OfficeArt />
+        )}
+        <div className="handover-summary" aria-live="polite">
+          <strong>
+            {person.name} · {person.remote ? "Home delivery" : "Office pickup"}
+          </strong>
+          <p>{describeKit(kit).join(" · ")}</p>
+        </div>
+        <ol className="shipment-steps" aria-label="Handover progress">
+          {steps.map((label, index) => (
             <li
               key={label}
               aria-current={index === step ? "step" : undefined}
@@ -155,7 +201,7 @@ export default function HomeTrace() {
           <button
             type="button"
             onClick={reset}
-            disabled={stage === "editing" && code === "10"}
+            disabled={choosing && person === joiners[0] && kit === standardKit}
           >
             <svg
               width="16"
@@ -172,16 +218,41 @@ export default function HomeTrace() {
             Reset
           </button>
         </div>
-        <h2 id={`${id}-title`}>Shipping a laptop</h2>
+        <h2 id={`${id}-title`}>A laptop for day one</h2>
+        {choosing && (
+          <OnboardingChoices
+            person={person}
+            laptop={laptop}
+            onPerson={(next) => {
+              setPerson(next);
+              setStreet("Example Street 12");
+              setCode("1020");
+              setCity("Wien");
+              setKit(standardKit);
+            }}
+            onLaptop={(model) => setKit({ ...kit, laptop: model })}
+          />
+        )}
+        {((choosing && !person.remote) || stage === "ready") && (
+          <EquipmentOptions
+            kit={kit}
+            onChange={setKit}
+            remote={person.remote}
+          />
+        )}
         <p
           id={`${id}-status`}
-          className="shipment-status"
+          className={choosing ? "sr-only" : "shipment-status"}
           role="status"
           aria-atomic="true"
           tabIndex={-1}
           data-focus-target=""
         >
-          <span key={stage}>{message}</span>
+          <span key={stage}>
+            {stage === "pickup"
+              ? `IT will have a ${laptop} with a ${kit.layout} keyboard and charger ready for ${person.name} at the office.`
+              : message}
+          </span>
         </p>
         <form
           onSubmit={(event) => {
@@ -189,35 +260,61 @@ export default function HomeTrace() {
             advance();
           }}
         >
-          <label htmlFor={`${id}-code`} hidden={packed}>
-            Austrian postal code
-          </label>
+          {person.remote && !choosing && !packed && stage !== "ready" && (
+            <div className="shipment-address">
+              <label>
+                Street and number
+                <input
+                  autoComplete="off"
+                  value={street}
+                  aria-invalid={stage === "blocked" && !street.trim()}
+                  onChange={(event) => {
+                    setStreet(event.target.value);
+                    setStage("editing");
+                  }}
+                />
+              </label>
+              <label>
+                City
+                <input
+                  autoComplete="off"
+                  value={city}
+                  aria-invalid={stage === "blocked" && !matches}
+                  onChange={(event) => {
+                    setCity(event.target.value);
+                    setStage("editing");
+                  }}
+                />
+              </label>
+              <label>
+                Postal code
+                <input
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={code}
+                  aria-invalid={stage === "blocked" && !validCode}
+                  aria-describedby={`${id}-status`}
+                  onChange={(event) => {
+                    setCode(event.target.value);
+                    setStage("editing");
+                  }}
+                />
+              </label>
+            </div>
+          )}
           {packed && (
             <p className="shipment-destination">
               Destination · AT {code.trim()}
             </p>
           )}
           <div className="shipment-row">
-            <input
-              id={`${id}-code`}
-              inputMode="numeric"
-              autoComplete="off"
-              value={code}
-              disabled={packed}
-              hidden={packed}
-              aria-invalid={stage === "blocked"}
-              aria-describedby={`${id}-status`}
-              onChange={(event) => {
-                setCode(event.target.value);
-                setStage("editing");
-              }}
-            />
             <button
               type="submit"
               className="home-primary-action"
               aria-describedby={`${id}-status`}
             >
-              {action} <ArrowIcon />
+              {choosing && !person.remote ? "Request office pickup" : action}{" "}
+              <ArrowIcon />
             </button>
             {stage === "uncertain" && (
               <button
@@ -229,14 +326,73 @@ export default function HomeTrace() {
               </button>
             )}
           </div>
+          {!choosing && !packed && person.remote && (
+            <button
+              className="change-laptop"
+              type="button"
+              onClick={() => {
+                setStage(stage === "ready" ? "editing" : "choosing");
+              }}
+            >
+              {stage === "ready"
+                ? "Edit delivery address"
+                : "Change new joiner or laptop"}
+            </button>
+          )}
         </form>
         <div className="shipment-footer">
-          <p>Fictional data. Runs in your browser.</p>
+          <p>Fictional profiles and rules. Runs locally.</p>
           <Link href="/workprojects/equipment-handover">
             Full demo <ArrowIcon />
           </Link>
         </div>
       </div>
     </section>
+  );
+}
+
+function OfficeArt() {
+  return (
+    <svg
+      className="shipment-art"
+      viewBox="0 0 480 262"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M56 202h368M109 203v32m261-32v32M93 214h294" />
+      <path d="M110 202V38h105v53m-53-53v52M110 71h105" opacity=".45" />
+      <path d="M113 202h-26l-6-44h38z" fill="var(--art-mid)" />
+      <path
+        d="M100 158q-35-16-34-47 32 6 34 47 0-58 23-61 8 36-23 61Z"
+        fill="var(--art-light)"
+      />
+      <rect
+        x="154"
+        y="86"
+        width="172"
+        height="108"
+        rx="8"
+        fill="var(--art-mid)"
+      />
+      <rect
+        x="162"
+        y="94"
+        width="156"
+        height="92"
+        rx="3"
+        fill="var(--art-paper)"
+      />
+      <path d="M139 191h202l-8 11H147Z" fill="var(--art-light)" />
+      <circle cx="240" cy="140" r="26" fill="var(--art-light)" />
+      <path d="m228 141 8 8 16-18" strokeWidth="4" />
+      <path
+        d="M362 202v-36h32v36m0-31h4a11 11 0 010 22h-4"
+        fill="var(--art-mid)"
+      />
+    </svg>
   );
 }

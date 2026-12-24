@@ -54,9 +54,9 @@ export const workProjects: WorkProject[] = [
     slug: "equipment-handover",
     category: "Workflow automation",
     shortTitle: "Equipment handover",
-    title: "Equipment, without the loose ends.",
+    title: "A laptop for the first day.",
     summary:
-      "An internal app for laptop requests, new-starter shipments and leaver returns. It connects the employee form, the helpdesk, a shipping carrier's API and a tracking database.",
+      "The form uses HR records to offer the right laptops. Remote starters enter a delivery address. Everyone else collects their laptop in person.",
     context: "Refurbed · internal application · 2024–2026",
     problem:
       "A postcode that didn't match its city only showed up when IT tried to buy the shipping label, days after the employee had filled in the form. And when a carrier call timed out, nobody knew whether a label had been bought, so a retry could pay for a second one.",
@@ -82,10 +82,10 @@ export const workProjects: WorkProject[] = [
       },
     ],
     flow: [
-      { label: "Employee form", detail: "Carrier lookup suggests a fix" },
-      { label: "Server", detail: "Checks the address again" },
+      { label: "Employee form", detail: "HR sets laptop options and delivery" },
+      { label: "Server", detail: "Rechecks the address for deliveries" },
       { label: "Helpdesk", detail: "Request queued once" },
-      { label: "Label job", detail: "Claims the purchase, then calls the carrier" },
+      { label: "Label job", detail: "Only shipped devices need a label" },
       { label: "Reconcile", detail: "Unknown outcomes wait for a check" },
     ],
     built: [
@@ -99,7 +99,7 @@ export const workProjects: WorkProject[] = [
     checked:
       "The merge requests record between 357 and 451 passing unit tests as the app grew, separate database integration tests and checks against the carrier's sandbox. The new address lookup was tested against the carrier API without creating a label.",
     scenario:
-      "Fix a postcode that doesn't match its city, submit the request, then buy a sample label while the carrier times out.",
+      "Pick a new joiner to see which laptops they can choose and whether IT needs a shipping address. Try a carrier timeout with a remote starter.",
     skills: ["Next.js", "TypeScript", "PostgreSQL", "Carrier API", "Notion API"],
   },
   {
