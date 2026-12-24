@@ -18,7 +18,7 @@ One picker serves every width: a vertical list on desktop, a scrolling row of ch
 
 Demos write to the trace with `useTrace()` from `Shared.tsx`, only from event handlers. Each line names the component that acted (`form`, `server`, `worker`, `carrier`, and so on) and says what it checked, recorded or refused.
 
-- Equipment: postcode and city mismatch with a carrier suggestion, malformed postcode block, server recheck, label claim, carrier timeout, refused retry and reconciliation without a second label.
+- The equipment demo and homepage share four fictional HR profiles in `lib/onboarding.ts`. Use sample allowances and keep employer eligibility policies out of the repository. Each starter gets a laptop and charger. Remote starters enter a delivery address and can add accessories. Office pickup skips shipping. The remote path also demonstrates address corrections, the server recheck and how IT handles a carrier timeout without buying a second label.
 - AI code reviewer: a pull request whose tests pass but whose tenant check is broken, an injected instruction, a restart mid-review, an unsupported finding dropped by the validator, a replayed webhook and a human merge gate.
 - Support: unchanged or reopened source, extraction log with skipped and failed items, deterministic sample reply, editable draft and human review gate. Nothing is sent.
 - Laptop provisioning: network boot, refused personal setup, required apps with a simulated install failure, its log and detection rule, retry of the failed app only, setup scripts.

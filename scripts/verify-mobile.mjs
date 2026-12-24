@@ -42,6 +42,9 @@ try {
         .locator('.home-project-link[href$="#postcanoe"]')
         .waitFor({ state: "visible", timeout: 5000 });
       await page
+        .locator(".joiner-people")
+        .waitFor({ state: "visible", timeout: 5000 });
+      await page
         .getByRole("button", { name: "View CV", exact: true })
         .click({ timeout: 5000 });
       await page
@@ -224,6 +227,45 @@ try {
         true,
         "closing restores focus",
       );
+      const widget = page.locator(".home-trace");
+      const action = (name) =>
+        widget.getByRole("button", { name, exact: true }).click();
+      await widget
+        .locator(".joiner-people label")
+        .filter({ hasText: "Nina" })
+        .click();
+      assert.equal(
+        await widget
+          .locator(".shipment-address, .kit-extras, .joiner-laptops")
+          .count(),
+        0,
+      );
+      await action("Request office pickup");
+      assert.match(
+        await widget.getByRole("status").innerText(),
+        /at the office/,
+      );
+      await action("Start again");
+      await widget.getByLabel("MacBook", { exact: true }).check();
+      await action("Enter delivery address");
+      await action("Check address");
+      await widget.getByLabel("Laptop keyboard layout").selectOption("English");
+      await widget.getByLabel("External keyboard", { exact: true }).check();
+      assert.equal(
+        await widget.getByLabel("External keyboard layout").inputValue(),
+        "German",
+      );
+      assert.match(
+        await widget.locator(".handover-summary").textContent(),
+        /MacBook.*English.*Charger.*External keyboard.*German/,
+      );
+      assert.ok(
+        await widget.evaluate(
+          (node) => node.scrollWidth <= node.clientWidth + 1,
+        ),
+        "the handover fits the viewport",
+      );
+      await action("Reset");
       const recent = page.locator('.home-project-link[href$="#postcanoe"]');
       await recent.click();
       await page.waitForURL("**/codingprojects#postcanoe");

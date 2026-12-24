@@ -6,7 +6,7 @@ Source of [thomasscheiber.com](https://thomasscheiber.com), the personal portfol
 
 | Route | Content |
 | --- | --- |
-| `/` | Introduction and CV viewer, interactive laptop shipping demo, selected work, apps and websites, work history, biography and contact links |
+| `/` | Introduction and CV viewer, interactive laptop onboarding demo, selected work, apps and websites, work history, biography and contact links |
 | `/workprojects` | Index of the nine case studies, and eight shorter project summaries |
 | `/workprojects/<slug>` | One case study with its interactive demo, for example `/workprojects/ai-code-reviewer` |
 | `/codingprojects` | Recent automation projects, client platforms, personal tools and earlier work, with public links where available |

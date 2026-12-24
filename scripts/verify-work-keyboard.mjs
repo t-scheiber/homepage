@@ -232,6 +232,18 @@ try {
           assert.doesNotMatch(live, /Connect the workspace|revoked/);
         }
         if (id === "equipment") {
+          await key(radio("Nina"),"Space");
+          assert.equal(await page.locator("#equipment-street, .kit-extras, .joiner-laptops").count(),0);
+          await key(radio("Sam"),"Space");
+          await key(radio("MacBook"),"Space");
+          await key(button("Request office pickup"));
+          await status("at the office");
+          await key(radio("Alex"),"Space");
+          await key(radio("MacBook"),"Space");
+          await choose(page.getByLabel("Laptop keyboard layout"),"English");
+          await key(check("External keyboard"),"Space");
+          assert.equal(await page.getByLabel("External keyboard layout").inputValue(),"German");
+          assert.match(await page.locator(".kit-list").textContent(),/MacBook.*English.*Charger.*External keyboard.*German/);
           await key(button("Check address"));
           await status("belongs to Wien");
           await key(button("Use suggestion"));
