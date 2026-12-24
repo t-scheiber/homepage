@@ -5,41 +5,28 @@ import { DemoHeading, DemoStatus, useTrace } from "./Shared";
 
 type Connection = "disconnected" | "connected" | "revoked";
 
-const migrationStages = [
-  {
-    label: "Read both formats",
-    action: "Deploy dual read",
-  },
-  {
-    label: "Re-encrypt legacy row",
-    action: "Re-encrypt the legacy row",
-  },
-  {
-    label: "Verify, then remove plaintext",
-    action: "Verify and remove plaintext",
-  },
-];
-
 export default function ConnectionsDemo() {
   const trace = useTrace();
   const [state, setState] = useState<Connection>("disconnected");
   const [synced, setSynced] = useState(false);
   const [refused, setRefused] = useState(false);
-  const [stage, setStage] = useState(0);
 
   function connect() {
     setState("connected");
     setSynced(false);
     setRefused(false);
-    trace("provider", "Consent granted for one scope: read selected pages.", "ok");
-    trace("kms", "Refresh token encrypted with key version v2.", "ok");
-    trace("broker", "Stored ciphertext only. The token is never shown or logged.", "info");
+    trace(
+      "provider",
+      "Consent granted for one scope: read selected pages.",
+      "ok",
+    );
+    trace("broker", "Connection ready for a read-only sync.", "ok");
   }
 
   function sync() {
     setSynced(true);
-    trace("script", "Asked the broker for a token as service identity page-sync.", "info");
-    trace("broker", "Decrypted the refresh token and issued an access token that expires in 10 minutes.", "ok");
+    trace("script", "Requested temporary access to page titles.", "info");
+    trace("broker", "Allowed read access for this sync.", "ok");
     trace("provider", "Returned three page titles to the script.", "ok");
   }
 
@@ -47,32 +34,22 @@ export default function ConnectionsDemo() {
     setState("revoked");
     setSynced(false);
     trace("provider", "Grant revoked at the provider.", "ok");
-    trace("broker", "Deleted the stored ciphertext and cleared the last sync result.", "warn");
+    trace(
+      "broker",
+      "Cleared the last sync result and blocked new requests.",
+      "warn",
+    );
   }
 
   function scriptRequest() {
     setRefused(true);
-    trace("script", "Asked the broker for a token as service identity page-sync.", "info");
-    trace("broker", "Refused: the connection was revoked. No token issued.", "error");
+    trace("script", "Requested temporary access to page titles.", "info");
+    trace(
+      "broker",
+      "Refused: the connection was revoked. No token issued.",
+      "error",
+    );
   }
-
-  function migrate() {
-    const next = stage + 1;
-    setStage(next);
-    if (next === 1) {
-      trace("migration", "Stage 1: the broker reads encrypted and legacy plaintext rows.", "info");
-      trace("migration", "Nothing rewritten yet. A rollback stays safe.", "ok");
-    } else if (next === 2) {
-      trace("kms", "Legacy row encrypted with key version v2.", "ok");
-      trace("migration", "Plaintext column kept until the new value is verified.", "info");
-    } else {
-      trace("validator", "Decrypted the new ciphertext and matched it to the original.", "ok");
-      trace("migration", "Plaintext removed. Only ciphertext remains.", "ok");
-    }
-  }
-
-  const stored =
-    state === "connected" ? "Ciphertext 9f2c…e41a" : state === "revoked" ? "Deleted" : "No row";
 
   return (
     <div className="demo-split">
@@ -107,23 +84,19 @@ export default function ConnectionsDemo() {
                 : "Not connected"}
           </span>
         </div>
-        <h4 className="demo-subheading">Broker storage row</h4>
+        <h4 className="demo-subheading">Sample permissions</h4>
         <dl className="demo-facts">
           <div>
             <dt>Scope</dt>
             <dd>Read selected pages</dd>
           </div>
           <div>
-            <dt>Refresh token</dt>
-            <dd>{stored}</dd>
+            <dt>Duration</dt>
+            <dd>One sync at a time</dd>
           </div>
           <div>
-            <dt>Key version</dt>
-            <dd>{state === "connected" ? "v2" : "None"}</dd>
-          </div>
-          <div>
-            <dt>Shown to people</dt>
-            <dd>Never</dd>
+            <dt>Editing pages</dt>
+            <dd>Never allowed</dd>
           </div>
         </dl>
         {state !== "connected" ? (
@@ -136,7 +109,7 @@ export default function ConnectionsDemo() {
           </button>
         )}
         <p className="demo-caption">
-          An interaction model, not a real OAuth sign-in. No token exists.
+          This simulation uses no real account or credentials.
         </p>
       </div>
       <div className="demo-aside">
@@ -178,23 +151,6 @@ export default function ConnectionsDemo() {
             <li>Project notes</li>
             <li>Release checklist</li>
           </ul>
-        )}
-        <h4 className="demo-subheading">Legacy row migration</h4>
-        <ol className="demo-steps">
-          {migrationStages.map((item, index) => (
-            <li key={item.label} data-complete={stage > index}>
-              <span>{item.label}</span>
-            </li>
-          ))}
-        </ol>
-        {stage < migrationStages.length ? (
-          <button className="demo-secondary" onClick={migrate}>
-            {migrationStages[stage].action}
-          </button>
-        ) : (
-          <p className="demo-caption">
-            Migration finished. Each stage could be rolled back on its own.
-          </p>
         )}
       </div>
     </div>

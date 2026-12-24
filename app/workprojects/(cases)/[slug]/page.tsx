@@ -32,7 +32,7 @@ async function getProject(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = await getProject(params);
-  const title = `${project.shortTitle}, a case study`;
+  const title = `${project.shortTitle}, an interactive demo`;
   const url = workHref(project);
   return {
     title,
@@ -81,10 +81,7 @@ export default async function CaseStudyPage({ params }: Props) {
       </CaseStudy>
       <footer className="work-page-footer">
         <p>
-          A simplified reconstruction with fictional data. It explains the
-          workflow without exposing the employer&apos;s systems, code or
-          information.
-        </p>
+          This interactive example uses fictional data. Reset it to try another approach.</p>
         <a href={mail}>
           Ask me about this project <ArrowIcon external />
         </a>

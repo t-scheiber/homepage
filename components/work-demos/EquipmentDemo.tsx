@@ -16,7 +16,7 @@ import {
   standardKit,
 } from "@/lib/onboarding";
 
-const CLAIM = "label:EQUIP-104";
+
 const LABEL = "SAMPLE-LBL-0417";
 
 type Stage =
@@ -155,7 +155,7 @@ export default function EquipmentDemo() {
 
   function createLabel() {
     if (stage !== "queued" || !person.remote) return;
-    trace("worker", `Claim ${CLAIM} acquired by attempt 1.`);
+    trace("shipping", "Requested a sample label.");
     if (swiss) {
       trace(
         "carrier API",
@@ -169,16 +169,16 @@ export default function EquipmentDemo() {
         "warn",
       );
       trace(
-        "worker",
-        "Claim kept as outcome unknown. It is not released and not retried automatically.",
+        "shipping",
+        "Waiting for the carrier to confirm the label.",
         "warn",
       );
       setStage("uncertain");
     } else {
       trace("carrier", `Label created: ${LABEL}.`, "ok");
       trace(
-        "worker",
-        "Claim completed. Later attempts return the stored label.",
+        "shipping",
+        "The sample label is ready.",
       );
       setStage("labelled");
     }
@@ -186,12 +186,12 @@ export default function EquipmentDemo() {
 
   function retry() {
     trace(
-      "worker",
-      `Retry refused: ${CLAIM} is held by attempt 1 with an unknown outcome.`,
+      "shipping",
+      "Retry refused. Check the first request with the carrier.",
       "error",
     );
     trace(
-      "worker",
+      "shipping",
       "Reconcile first, so a second billable label can't be bought.",
     );
     setRetryRefused(true);
@@ -204,8 +204,8 @@ export default function EquipmentDemo() {
       "ok",
     );
     trace(
-      "worker",
-      "Claim completed with the existing label. Labels bought: 1.",
+      "shipping",
+      "Found the existing label. One label in total.",
       "ok",
     );
     setStage("reconciled");
@@ -249,7 +249,7 @@ export default function EquipmentDemo() {
               disabled={submitted}
               onClick={() => {
                 trace(
-                  "helpdesk",
+                  "orders",
                   `Office pickup for ${person.name}. Prepare ${describeKit(kit).join(", ")}. No address collected or shipping label requested.`,
                   "ok",
                 );
@@ -475,13 +475,13 @@ export default function EquipmentDemo() {
             {stage === "uncertain" && (
               <DemoStatus tone="warning">
                 {retryRefused
-                  ? "Retry refused. The carrier outcome is still unknown and the claim is held. Reconcile the first attempt."
-                  : "Carrier outcome unknown. The claim stays held, so no second label can be bought until the first attempt is reconciled."}
+                  ? "Retry refused. Check the first request with the carrier."
+                  : "Carrier outcome unknown. Check with the carrier before requesting another label."}
               </DemoStatus>
             )}
             {stage === "reconciled" && (
               <DemoStatus tone="success">
-                {`The carrier lookup found ${LABEL} from the first attempt. It is recorded on the claim; no second label was bought.`}
+                {`The carrier lookup found ${LABEL} from the first attempt. There was no second label purchase.`}
               </DemoStatus>
             )}
             <button

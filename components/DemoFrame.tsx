@@ -92,8 +92,7 @@ export default function DemoFrame({
         </div>
         {trace.length === 0 ? (
           <p className="work-trace-empty">
-            Each action shows up here as the steps the real system runs: what it
-            checks, what it records and what it refuses to do.
+            Try a step above to see what the demo checks and how it responds.
           </p>
         ) : (
           <ol ref={traceRef} tabIndex={0} aria-label="System events">

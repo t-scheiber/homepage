@@ -89,6 +89,10 @@ test('the production server serves all pages, exact original PDFs, assets, healt
     const source = page.bytes.toString();
     assert.equal(new URL(source.match(/rel="canonical" href="([^"]+)"/)[1]).pathname, path);
     assert.equal((source.match(/<h1\b/g) || []).length, 1, `${path} has one h1`);
+    if (path.startsWith('/workprojects')) {
+      assert.doesNotMatch(source, /Refurbed|How the real system works|What shipped/i, path);
+      if (path !== '/workprojects') assert.match(source, /Fictional scenario/);
+    }
     titles.add(source.match(/<title>([^<]+)/)[1]);
     const image = new URL(source.match(/property="og:image" content="([^"]+)"/)[1]);
     images.add(image.pathname);

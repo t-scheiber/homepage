@@ -38,24 +38,24 @@ const groups: { name: string; link: string; href: string; items: Project[] }[] =
         {
           title: "AI code reviewer",
           description:
-            "Checks each finding against the code that changed and skips duplicate comments.",
-          tech: "Python, OpenAI, SQLite",
+            "Compare a simulated review with the changed lines before you approve a pull request.",
+          tech: "Review simulation",
           href: "/workprojects/ai-code-reviewer",
           icon: "M7 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm0 20a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM4 9v14m24 3a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm-3-3v-4a5 5 0 0 0-5-5h-8m4-4-4 4 4 4m5-12 3 3 6-7",
         },
         {
           title: "AI support drafts",
           description:
-            "Drafts replies for staff to review. When a ticket reopens, its fix drops out of future drafts.",
-          tech: "PHP, osTicket, Python",
+            "Change a sample help article and see how it affects the suggested reply.",
+          tech: "Source checks, draft editing",
           href: "/workprojects/ai-support-drafts",
           icon: "M5 4h22a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H13l-8 6v-6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM9 11h14m-14 5h8",
         },
         {
           title: "Laptop provisioning",
           description:
-            "Sets up Windows over the network and records which apps failed to install and why.",
-          tech: "Intune, PowerShell",
+            "Set up a sample laptop and retry one failed installation without repeating the rest.",
+          tech: "App installation, retries",
           href: "/workprojects/laptop-provisioning",
           icon: "M5 22V6h22v16M1 22h30l-3 5H4ZM12 14l3 3 6-7",
         },

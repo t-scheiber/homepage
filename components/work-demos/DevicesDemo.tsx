@@ -6,8 +6,8 @@ import { DemoHeading, DemoStatus, useTrace } from "./Shared";
 type Stage = "off" | "booted" | "enrolled" | "apps" | "ready";
 type AppState = "waiting" | "done" | "failed";
 
-const APPS = ["Browser", "Password manager", "Team chat", "VPN client"];
-const FAILING_APP = "VPN client";
+const APPS = ["Browser", "PDF viewer", "Team chat", "Sketchpad"];
+const FAILING_APP = "Sketchpad";
 
 export default function DevicesDemo() {
   const trace = useTrace();
@@ -24,10 +24,10 @@ export default function DevicesDemo() {
 
   function powerOn() {
     setStage("booted");
-    trace("pxe", "Network boot request from the sample laptop.");
+    trace("boot", "Network boot request from the sample laptop.");
     trace(
-      "pxe",
-      "Served the current Windows installer from the boot server. No USB image to keep up to date.",
+      "boot",
+      "Loaded a sample installer over the network.",
       "ok",
     );
   }
@@ -35,10 +35,10 @@ export default function DevicesDemo() {
   function continueSetup() {
     if (signIn === "personal") {
       setRefused(true);
-      trace("oobe", "Personal or local account setup requested.");
+      trace("login", "Personal or local account setup requested.");
       trace(
-        "oobe",
-        "Refused. A company laptop only continues with a work account that joins the directory.",
+        "login",
+        "Choose the sample work account to continue.",
         "warn",
       );
       return;
@@ -46,13 +46,13 @@ export default function DevicesDemo() {
     setRefused(false);
     setStage("enrolled");
     trace(
-      "oobe",
-      "Work account alex.morgan@example.com signed in. Device joined the directory.",
+      "login",
+      "Work account alex.morgan@example.com signed in. Setup can continue.",
       "ok",
     );
     trace(
-      "intune",
-      "Device added to the Device Preparation group. Required apps and setup scripts assigned.",
+      "installer",
+      "Loaded the four apps selected for this example.",
     );
   }
 
@@ -61,16 +61,16 @@ export default function DevicesDemo() {
     for (const app of APPS)
       result[app] = simulateFailure && app === FAILING_APP ? "failed" : "done";
     setApps(result);
-    trace("intune", `Installing ${APPS.length} required apps during setup.`);
+    trace("installer", `Installing ${APPS.length} required apps during setup.`);
     if (simulateFailure) {
       trace(
         "app",
-        "VPN client: installer exit code 1603. Detection rule did not find vpn.exe.",
+        "Sketchpad: installer exit code 1603. Detection rule did not find sketchpad.exe.",
         "error",
       );
       trace(
-        "intune",
-        "Other apps continued: browser, password manager and team chat installed.",
+        "installer",
+        "Other apps continued: browser, PDF viewer and team chat installed.",
         "ok",
       );
     } else {
@@ -90,12 +90,12 @@ export default function DevicesDemo() {
     setRetried(true);
     setStage("apps");
     trace(
-      "intune",
-      "Retrying VPN client only. Installed apps are not reinstalled.",
+      "installer",
+      "Retrying Sketchpad only. Installed apps are not reinstalled.",
     );
     trace(
       "app",
-      "Detection rule found vpn.exe version 4.2. Marked as installed.",
+      "Detection rule found sketchpad.exe version 4.2. Marked as installed.",
       "ok",
     );
   }
@@ -224,12 +224,12 @@ export default function DevicesDemo() {
           <pre
             className="demo-code demo-log"
             role="region"
-            aria-label="VPN client install log"
+            aria-label="Sketchpad install log"
             tabIndex={0}
           >
             <code>
               {
-                "VPN client 4.2 · install\nexit code   1603\ndetection   file vpn.exe not found\nresult      failed, other apps continue"
+                "Sketchpad 4.2 · install\nexit code   1603\ndetection   file sketchpad.exe not found\nresult      failed, other apps continue"
               }
             </code>
           </pre>

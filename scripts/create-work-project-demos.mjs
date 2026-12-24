@@ -96,7 +96,7 @@ const screens = {
       `<div class="identity"><div class="avatar">AM</div><div><strong>Alex Morgan</strong><p>Signed in with organisation SSO</p></div>${pill("Demo account", "neutral")}</div>` +
       card(
         "Connected provider",
-        `<div class="provider"><div class="provider-icon">N</div><div><strong>Notion</strong><p>Sample workspace</p></div>${pill("Connected")}</div><div class="token"><small>ACCESS TOKEN</small><div><span>•••• •••• •••• •••• •••• ••••</span><span class="quiet-button">Hidden in demo</span></div></div>${row("Connection status", "Active")}${row("Expiry reminder", "Scheduled")}<div class="actions"><span class="text-link">Connection details →</span><span class="disconnect">Disconnect</span></div>`,
+        `<div class="provider"><div class="provider-icon">O</div><div><strong>Orion</strong><p>Sample workspace</p></div>${pill("Connected")}</div><div class="token"><small>ACCESS TOKEN</small><div><span>•••• •••• •••• •••• •••• ••••</span><span class="quiet-button">Hidden in demo</span></div></div>${row("Connection status", "Active")}${row("Expiry reminder", "Scheduled")}<div class="actions"><span class="text-link">Connection details →</span><span class="disconnect">Disconnect</span></div>`,
       ) +
       `<div class="notice"><b>You control the connection</b><p>Disconnect a provider when an automation no longer needs access.</p></div>`,
   },
