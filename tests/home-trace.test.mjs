@@ -119,6 +119,7 @@ test("the homepage switches between office pickup and a fully configurable shipm
     3,
   );
   await submit(view);
+  assert.match(status(view), /customs declaration through the carrier API/);
   assert.equal(view.container.querySelectorAll(".kit-extras input").length, 4);
   await view.click(view.container.querySelectorAll(".kit-extras input")[1]);
   assert.equal(view.container.querySelectorAll(".kit-layout select").length, 2);

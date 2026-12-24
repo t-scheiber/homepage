@@ -4,8 +4,7 @@ export type Joiner = {
   department: string;
   role: string;
   allowance: "team" | "standard" | "manager" | "role";
-  remote: boolean;
-};
+} & ({ remote: true; destination: Destination } | { remote: false });
 
 export const joiners: Joiner[] = [
   {
@@ -14,6 +13,7 @@ export const joiners: Joiner[] = [
     role: "Developer",
     allowance: "team",
     remote: true,
+    destination: "AT",
   },
   {
     name: "Nina",
@@ -35,6 +35,7 @@ export const joiners: Joiner[] = [
     role: "Senior specialist",
     allowance: "role",
     remote: true,
+    destination: "CH",
   },
 ];
 
@@ -82,15 +83,44 @@ export function laptopDecision(person: Joiner) {
     eligible: allowance !== "standard",
     reason: reason[allowance],
     delivery: person.remote
-      ? `${name} starts remotely, so IT needs a delivery address.`
+      ? `${name} starts remotely in ${destinations[person.destination].name}, so IT needs a delivery address.`
       : `${name} starts in person. Collect the laptop and charger at the IT office on day one and ask for any extras there.`,
   };
 }
 
-// A small sample of the carrier's postcode directory. No real lookup.
-export const carrierCities: Record<string, string> = {
-  "1010": "Wien",
-  "1020": "Wien",
-  "5760": "Saalfelden",
-  "8010": "Graz",
+// Fictional shipments from Austria. Both lookups run entirely in the browser.
+export type Destination = "AT" | "CH";
+export const destinations: Record<
+  Destination,
+  {
+    name: string;
+    postcode: string;
+    cities: Record<string, string>;
+  }
+> = {
+  AT: {
+    name: "Austria",
+    postcode: "1020",
+    cities: {
+      "1010": "Wien",
+      "1020": "Wien",
+      "5760": "Saalfelden",
+      "8010": "Graz",
+    },
+  },
+  CH: {
+    name: "Switzerland",
+    postcode: "8001",
+    cities: {
+      "8001": "Zürich",
+      "4051": "Basel",
+      "1201": "Genève",
+    },
+  },
 };
+
+export function cityFor(country: Destination, code: string) {
+  return /^\d{4}$/.test(code.trim())
+    ? destinations[country].cities[code.trim()]
+    : undefined;
+}

@@ -102,7 +102,7 @@ test("every case study has its own readable address", () => {
 
 test("equipment suggests a fix, blocks malformed codes and refuses a retry while the label outcome is unknown", async (t) => {
   const view = await demo(t, "equipment");
-  assert.equal(button(view, "Buy sample label").disabled, true);
+  assert.equal(button(view, "Create sample label").disabled, true);
   await click(view, "Check address");
   assert.match(status(view), /belongs to Wien/);
   assert.equal(view.container.querySelector("#equipment-city").getAttribute("aria-invalid"), "true");
@@ -117,9 +117,9 @@ test("equipment suggests a fix, blocks malformed codes and refuses a retry while
   await click(view, "Submit request");
   assert.match(status(view), /checked the address again/);
   await view.click(view.container.querySelector('.demo-aside input[type="checkbox"]'));
-  await click(view, "Buy sample label");
+  await click(view, "Create sample label");
   assert.match(status(view), /outcome unknown/);
-  assert.equal(button(view, "Buy sample label").disabled, true);
+  assert.equal(button(view, "Create sample label").disabled, true);
   await click(view, "Retry label purchase");
   assert.match(status(view), /Retry refused/);
   await click(view, "Reconcile with carrier");
@@ -362,7 +362,7 @@ test("onboarding uses sample HR allowances and separates remote kits from office
   await pick("Nina");
   assert.equal(find("#equipment-street, #equipment-postcode, #equipment-city, .kit-extras, .demo-check"), null);
   assert.equal(find('input[value="MacBook"]'), null);
-  assert.equal(button(view, "Buy sample label"), undefined);
+  assert.equal(button(view, "Create sample label"), undefined);
   assert.match(find(".kit-list").textContent, /Lenovo \(German keyboard\).*Charger/);
   assert.match(find(".joiner").textContent, /IT office/);
   await pick("Sam");
@@ -384,4 +384,58 @@ test("onboarding uses sample HR allowances and separates remote kits from office
   await click(view,"Submit request");
   assert.ok(find(".equipment-options").disabled);
   assert.match(trace(view),/Ship to Mia.*Charger/);
+});
+
+test("Swiss deliveries check the country, send customs data once and group selected parcels", async (t) => {
+  const view = await demo(t, "equipment");
+  const find = (selector) => view.container.querySelector(selector);
+  await view.click(find('input[value="Mia"]'));
+  assert.equal(find("#equipment-city").value, "Zürich");
+  await type(view, "#equipment-postcode", "1020");
+  await click(view, "Check address");
+  assert.match(status(view), /does not recognise/);
+  assert.equal(button(view, "Submit request"), undefined);
+  await click(view, "Restore sample postal code");
+  assert.equal(find("#equipment-postcode").value, "8001");
+  await click(view, "Check address");
+  await click(view, "Submit request");
+  assert.match(status(view), /Swiss customs declaration/);
+  assert.doesNotMatch(trace(view), /customs declaration/);
+  await click(view, "Create sample label");
+  assert.match(trace(view), /carrier API.*customs declaration.*Switzerland/);
+  assert.ok(button(view, "Create sample label").disabled);
+  const boxes = [...view.container.querySelectorAll(".demo-pickup input")];
+  assert.equal(boxes.length, 3);
+  assert.ok(boxes[0].checked);
+  await view.click(boxes[0]);
+  assert.ok(button(view, "Book sample pickup").disabled);
+  await view.click(boxes[0]);
+  await view.click(boxes[1]);
+  await click(view, "Book sample pickup");
+  assert.match(status(view), /tomorrow during office hours.*2 parcels/);
+  assert.equal(button(view, "Book sample pickup"), undefined);
+  assert.ok(find(".demo-pickup fieldset").disabled);
+  assert.match(trace(view), /Selected labels: SAMPLE-LBL-0417, SAMPLE-LBL-0416/);
+  assert.doesNotMatch(trace(view), /SAMPLE-LBL-0415/);
+  await view.click(find('input[value="Nina"]'));
+  assert.equal(find(".demo-pickup"), null);
+  assert.doesNotMatch(find(".demo-aside").textContent, /carrier API|customs/i);
+});
+
+test("a timeout holds Swiss pickup until lookup and never resends customs data", async (t) => {
+  const view = await demo(t, "equipment");
+  const find = (selector) => view.container.querySelector(selector);
+  await view.click(find('input[value="Mia"]'));
+  await click(view, "Check address");
+  await click(view, "Submit request");
+  await view.click(find('.demo-aside input[type="checkbox"]'));
+  await click(view, "Create sample label");
+  await click(view, "Retry label purchase");
+  assert.equal(find(".demo-pickup"), null);
+  await click(view, "Reconcile with carrier");
+  assert.equal(trace(view).match(/customs declaration/g)?.length, 1);
+  assert.ok(find(".demo-pickup"));
+  await click(view, "Reset demo");
+  assert.equal(find(".demo-pickup"), null);
+  assert.doesNotMatch(find(".demo-aside").textContent, /customs/);
 });
