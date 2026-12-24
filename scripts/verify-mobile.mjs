@@ -39,13 +39,18 @@ try {
     try {
       await page.goto(baseURL, { waitUntil: "networkidle", timeout: 20000 });
       await page
+        .locator('.home-project-link[href$="#postcanoe"]')
+        .waitFor({ state: "visible", timeout: 5000 });
+      await page
         .getByRole("button", { name: "View CV", exact: true })
         .click({ timeout: 5000 });
       await page
         .locator(".pdf-page canvas")
         .first()
         .waitFor({ state: "visible", timeout: 15000 });
-      console.log("The new PDF viewer is available at " + baseURL);
+      console.log(
+        "Recent projects and the PDF viewer are available at " + baseURL,
+      );
       break;
     } catch (error) {
       if (Date.now() >= deadline) throw error;
@@ -219,9 +224,28 @@ try {
         true,
         "closing restores focus",
       );
+      const recent = page.locator('.home-project-link[href$="#postcanoe"]');
+      await recent.click();
+      await page.waitForURL("**/codingprojects#postcanoe");
+      const project = page.locator("#postcanoe");
+      await project.waitFor({ state: "visible" });
+      await page.waitForFunction(() => {
+        const top = document
+          .getElementById("postcanoe")
+          ?.getBoundingClientRect().top;
+        return top >= 0 && top < window.innerHeight;
+      });
+      await project.locator("summary").click();
+      assert.ok(await project.locator("details p").isVisible());
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+        "the expanded project fits the viewport",
+      );
       assert.deepEqual(errors, [], "no browser runtime errors");
       console.log(
-        `PASS ${width}x${height} ${colorScheme}: pages, zoom, scrolling, touch controls and close`,
+        `PASS ${width}x${height} ${colorScheme}: CV viewer and recent project navigation`,
       );
     } finally {
       await context.close();

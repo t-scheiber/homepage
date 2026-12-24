@@ -8,7 +8,7 @@ export const recentProjects = [
     description:
       "Hotel staff film short clips on a phone. My app cuts them into a vertical Reel and adds captions.",
     detail:
-      "An AI assistant turns the team's idea into a script and a shot list. Staff upload a clip for each shot, then review the edit on their phone. They can ask for a different cut before they post.",
+      "I built a chat tool so the team can plan posts in TryPost and ask for a shot list for a Reel. Staff upload clips, review the cut on their phone and choose when to post. If they add a voiceover, the editor times the subtitles to it.",
     question: "Can staff get a copy without posting it?",
     answer:
       "Yes. Staff can download the finished Reel as soon as they approve the edit. To schedule it in TryPost, they also need to confirm which accounts to use and when to post.",
