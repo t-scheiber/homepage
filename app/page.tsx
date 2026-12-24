@@ -115,6 +115,14 @@ export default function Home() {
             AI automation for fleet management.
           </p>
           <p>
+            On <time dateTime="2027-01-07">7 January 2027</time>, I&apos;m
+            joining{" "}
+            <a href="https://www.aufzug-heiszenberger.at/">
+              Heißenberger Aufzüge
+            </a>{" "}
+            full-time as an IT integration and automation specialist.
+          </p>
+          <p>
             I grew up in Saalfelden am Steinernen Meer. These days I live in
             Vienna, where I study software engineering at TU Wien. I built my
             first paid website in 2018 and have freelanced since 2023.

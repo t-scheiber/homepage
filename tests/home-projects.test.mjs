@@ -52,6 +52,18 @@ test("project categories keep the relevant links and leave the demo alone", asyn
   );
   assert.ok(container.querySelector('a[href="/certifications"]'));
   assert.ok(container.querySelector('a[href^="mailto:"]'));
+  const about = container.querySelector(".home-about");
+  assert.equal(
+    about.querySelector('a[href="https://flottenfuchs.at/"]').textContent,
+    "Flottenfuchs",
+  );
+  assert.equal(
+    about.querySelector('a[href="https://www.aufzug-heiszenberger.at/"]')
+      .textContent,
+    "Heißenberger Aufzüge",
+  );
+  assert.equal(about.querySelector("time").dateTime, "2027-01-07");
+  assert.doesNotMatch(projects.textContent, /Flottenfuchs|Heißenberger/i);
   assert.doesNotMatch(container.textContent, /open to.*roles/i);
 });
 
