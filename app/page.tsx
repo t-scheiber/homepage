@@ -84,7 +84,7 @@ export default function Home() {
           </p>
           <h1>Thomas Scheiber</h1>
           <p className="home-lede">
-            I build software for IT and marketing teams. At Refurbed, I
+            I build custom software and automate repetitive work. At Refurbed, I
             automated laptop setup. For a hotel, I built an app that turns phone
             footage into Reels.
           </p>
