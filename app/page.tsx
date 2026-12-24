@@ -84,12 +84,13 @@ export default function Home() {
           </p>
           <h1>Thomas Scheiber</h1>
           <p className="home-lede">
-            I build tools for IT teams. At Refurbed, I automated laptop setup
-            and built an AI code reviewer.
+            I build software for IT and marketing teams. At Refurbed, I
+            automated laptop setup. For a hotel, I built an app that turns phone
+            footage into Reels.
           </p>
           <div className="home-actions">
-            <Link className="home-primary-action" href="/workprojects">
-              Explore work demos <ArrowIcon />
+            <Link className="home-primary-action" href="/codingprojects">
+              Explore my projects <ArrowIcon />
             </Link>
             <CvButton />
           </div>
@@ -108,6 +109,19 @@ export default function Home() {
       <section className="home-about" aria-labelledby="home-about-title">
         <h2 id="home-about-title">About me</h2>
         <div>
+          <p>
+            I&apos;m a freelance engineer on the founding team at{" "}
+            <a href="https://flottenfuchs.at/">Flottenfuchs</a>, where I work on
+            AI automation for fleet management.
+          </p>
+          <p>
+            On <time dateTime="2027-01-07">7 January 2027</time>, I&apos;m
+            joining{" "}
+            <a href="https://www.aufzug-heiszenberger.at/">
+              Heißenberger Aufzüge
+            </a>{" "}
+            full-time as an IT integration and automation specialist.
+          </p>
           <p>
             I grew up in Saalfelden am Steinernen Meer. These days I live in
             Vienna, where I study software engineering at TU Wien. I built my

@@ -42,7 +42,7 @@ export const viewport: Viewport = {
 };
 
 const description =
-  "Thomas Scheiber builds automation and AI tooling for IT teams in Vienna. Try interactive rebuilds of the internal tools he worked on at Refurbed, including an AI pull-request reviewer.";
+  "Thomas Scheiber is a freelance software engineer in Vienna. Explore his hotel video editor, publishing tools and interactive demos of IT automation at Refurbed.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

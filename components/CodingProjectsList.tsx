@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { recentProjects } from "@/lib/recent-projects";
 import ArrowIcon from "@/components/ArrowIcon";
 import {
   archivedSites,
@@ -13,14 +14,20 @@ function ProjectLinks({ project }: { project: CodingProject }) {
     <ul className="project-links" aria-label={`${project.name} links`}>
       {project.links.map((link) => (
         <li key={link.href}>
-          <a
-            href={link.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${link.label}: ${project.name} (opens in new tab)`}
-          >
-            {link.label} <ArrowIcon external />
-          </a>
+          {link.href.startsWith("#") ? (
+            <a href={link.href}>
+              {link.label} <ArrowIcon />
+            </a>
+          ) : (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${link.label}: ${project.name} (opens in new tab)`}
+            >
+              {link.label} <ArrowIcon external />
+            </a>
+          )}
         </li>
       ))}
     </ul>
@@ -63,7 +70,7 @@ function ProjectCard({
   return (
     <article
       id={project.id}
-      className="project-card"
+      className={first ? "project-card project-lead" : "project-card"}
       aria-labelledby={`${project.id}-title`}>
       {project.image && (
         <Image
@@ -106,9 +113,58 @@ function ProjectCard({
 export default function CodingProjectsList() {
   return (
     <>
+      <nav className="project-index" aria-label="Coding project sections">
+        <a href="#recent-title">Recent projects</a>
+        <a href="#selected-title">Apps and websites</a>
+        <a href="#personal-title">Smaller tools</a>
+        <a href="#archive">Early work</a>
+      </nav>
+      <section aria-labelledby="recent-title" className="project-section">
+        <h2 id="recent-title" className="project-section-title">
+          Recent projects
+        </h2>
+        <div className="project-grid">
+          {recentProjects.map((project) => (
+            <article
+              key={project.id}
+              id={project.id}
+              className="project-card"
+              aria-labelledby={`${project.id}-title`}
+            >
+              <header>
+                <svg
+                  className="recent-project-icon"
+                  viewBox="0 0 32 32"
+                  width="44"
+                  height="44"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d={project.icon} />
+                </svg>
+                <div>
+                  <h3 id={`${project.id}-title`}>{project.title}</h3>
+                  <p className="project-meta">2026 · {project.context}</p>
+                </div>
+              </header>
+              <p className="project-what">{project.description}</p>
+              <p className="project-detail">{project.detail}</p>
+              <p className="project-stack">{project.tech}</p>
+              <details className="project-question">
+                <summary>{project.question}</summary>
+                <p className="project-detail">{project.answer}</p>
+              </details>
+            </article>
+          ))}
+        </div>
+      </section>
       <section aria-labelledby="selected-title" className="project-section">
         <h2 id="selected-title" className="project-section-title">
-          Selected
+          Apps and websites
         </h2>
         <div className="project-grid">
           {selectedProjects.map((project, index) => (
@@ -143,7 +199,7 @@ export default function CodingProjectsList() {
           ))}
         </ul>
       </section>
-      <details className="project-archive">
+      <details className="project-archive" id="archive">
         <summary>
           <span>
             Course work and early experiments

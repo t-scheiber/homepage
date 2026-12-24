@@ -95,6 +95,8 @@ export const selectedProjects: CodingProject[] = [
     links: [
       { label: "Live app", href: "https://aivideogeneration.thomasscheiber.com/" },
       { label: "Code", href: gh("aivideogeneration") },
+      { label: "Hotel Reels", href: "#hotel-reels" },
+      { label: "Video scheduling", href: "#trypost" },
     ],
     image: "/files/projects/ai-video.webp",
   },

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ArrowIcon from "@/components/ArrowIcon";
+import { recentProjects } from "@/lib/recent-projects";
 import { websites } from "@/lib/projects";
 
 type Project = {
@@ -17,6 +18,18 @@ type Project = {
 
 const groups: { name: string; link: string; href: string; items: Project[] }[] =
   [
+    {
+      name: "Recent",
+      link: "All coding projects",
+      href: "/codingprojects",
+      items: recentProjects.map(({ id, title, description, tech, icon }) => ({
+        title,
+        description,
+        tech,
+        icon,
+        href: `/codingprojects#${id}`,
+      })),
+    },
     {
       name: "Work",
       link: "All work demos",

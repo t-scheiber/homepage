@@ -9,7 +9,7 @@ Source of [thomasscheiber.com](https://thomasscheiber.com), the personal portfol
 | `/` | Introduction and CV viewer, interactive laptop shipping demo, selected work, apps and websites, work history, biography and contact links |
 | `/workprojects` | Index of the nine case studies, and eight shorter project summaries |
 | `/workprojects/<slug>` | One case study with its interactive demo, for example `/workprojects/ai-code-reviewer` |
-| `/codingprojects` | Client platforms, personal tools, course projects and earlier paid work, each linked to its code and, where one exists, a live version |
+| `/codingprojects` | Recent automation projects, client platforms, personal tools and earlier work, with public links where available |
 | `/otherprojects` | Websites Thomas built or worked on, each with his part and the platform |
 | `/certifications` | Degrees and certificates, each linking to its PDF |
 | `/api/health` | JSON `{"status":"ok","message":"App is up and running"}` for uptime checks |
@@ -33,6 +33,7 @@ Bun 1.4.2 is the package manager. Node must be `>=26.14.0 <27`, as `engines` in 
 
 Copy and links live in data files, not in the components.
 
+- `lib/recent-projects.ts` supplies the Recent tab and the project notes on `/codingprojects`. Keep private dashboards and client files out of these summaries.
 - `lib/projects.ts` holds the selected and personal coding projects, the course projects, the archived sites and the websites for `/otherprojects`.
 - `lib/work-projects.ts` holds the case-study text for the nine work demos and the eight further summaries.
 - `lib/professional-profile.json` holds the public CV fields: name, email, location, links and employment. The homepage work history and the structured data read it too. It is generated, see "CV pipeline".
