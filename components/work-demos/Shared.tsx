@@ -22,7 +22,7 @@ export interface TraceEntry {
 }
 
 // The "Under the hood" panel in DemoFrame. Demos call the logger from event
-// handlers (never from effects) to show what the real system does at that step:
+// handlers (never from effects) to show what the demo simulates at that step:
 // which component acted, what it checked and what it refused to do.
 export const DemoTrace = createContext<
   (source: string, text: string, tone?: TraceTone) => void

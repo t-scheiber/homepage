@@ -1,6 +1,6 @@
 # Thomas Scheiber portfolio
 
-Source of [thomasscheiber.com](https://thomasscheiber.com), the personal portfolio and CV of Thomas Scheiber. It is a Next.js App Router site written in TypeScript. Visitors can read the CV in the browser, try interactive reconstructions of workplace automation projects, browse coding projects and websites, and open certificates.
+Source of [thomasscheiber.com](https://thomasscheiber.com), the personal portfolio and CV of Thomas Scheiber. It is a Next.js App Router site written in TypeScript. Visitors can read the CV in the browser, try interactive automation demos, browse coding projects and websites, and open certificates.
 
 ## Pages
 
@@ -42,7 +42,7 @@ Copy and links live in data files, not in the components.
 
 ### Work demos
 
-`/workprojects` presents reconstructions of internal applications. They use fictional data, run only in the browser and never call a work system, send a message or create a shipment. Each demo is a component in `components/work-demos/`, with its own local state.
+`/workprojects` presents standalone interactive exercises. They use fictional data, run only in the browser and never call a work system, send a message or create a shipment. Each demo is a component in `components/work-demos/`, with its own local state.
 
 Each case study has its own address. `app/workprojects/(cases)/layout.tsx` holds the picker, a list on desktop and a scrolling chip row on phones, which stays mounted while the visitor moves between case studies. `components/CaseStudy.tsx` renders the text on the server. `components/DemoFrame.tsx` adds the reset button, the "Under the hood" trace and the screen-reader announcements around the demo. `components/LegacyCaseLinks.tsx` forwards old addresses such as `/workprojects#platform`.
 

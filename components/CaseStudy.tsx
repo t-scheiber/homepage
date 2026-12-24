@@ -38,7 +38,7 @@ export default function CaseStudy({
           <p>{project.problem}</p>
         </section>
         <section aria-labelledby="work-constraints-title">
-          <h2 id="work-constraints-title">What I had to work with</h2>
+          <h2 id="work-constraints-title">Design requirements</h2>
           <ul>
             {project.constraints.map((constraint) => (
               <li key={constraint}>{constraint}</li>
@@ -48,7 +48,7 @@ export default function CaseStudy({
       </div>
 
       <section className="work-flow" aria-labelledby="work-flow-title">
-        <h2 id="work-flow-title">How the real system works</h2>
+        <h2 id="work-flow-title">How the demo works</h2>
         <ol>
           {project.flow.map((step) => (
             <li key={step.label}>
@@ -64,7 +64,7 @@ export default function CaseStudy({
       </DemoFrame>
 
       <section className="work-options" aria-labelledby="work-options-title">
-        <h2 id="work-options-title">Options I weighed</h2>
+        <h2 id="work-options-title">Design choices</h2>
         <ul>
           {project.options.map((option) => (
             <li
@@ -85,7 +85,7 @@ export default function CaseStudy({
 
       <div className="work-results">
         <section aria-labelledby="work-built-title">
-          <h2 id="work-built-title">What I built</h2>
+          <h2 id="work-built-title">Inside the demo</h2>
           <ul>
             {project.built.map((item) => (
               <li key={item}>{item}</li>
@@ -97,15 +97,9 @@ export default function CaseStudy({
             className="work-case-outcome"
             aria-labelledby="work-outcome-title"
           >
-            <h2 id="work-outcome-title">What shipped</h2>
+            <h2 id="work-outcome-title">What to look for</h2>
             <p>{project.outcome}</p>
           </section>
-          {project.checked && (
-            <section aria-labelledby="work-checked-title">
-              <h2 id="work-checked-title">How I checked it</h2>
-              <p>{project.checked}</p>
-            </section>
-          )}
         </div>
       </div>
       <ul className="work-stack" aria-label="Technologies and skills">

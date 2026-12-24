@@ -84,9 +84,9 @@ export default function Home() {
           </p>
           <h1>Thomas Scheiber</h1>
           <p className="home-lede">
-            I build custom software and automate repetitive work. At Refurbed, I
-            automated laptop setup. For a hotel, I built an app that turns phone
-            footage into Reels.
+            I build custom software and automate repetitive work. My projects
+            include a laptop ordering tool for new hires and a hotel app that
+            turns phone footage into Reels.
           </p>
           <div className="home-actions">
             <Link className="home-primary-action" href="/codingprojects">

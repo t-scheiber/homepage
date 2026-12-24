@@ -3,17 +3,9 @@
 The master CV lives in `career-workspace/services/cv`. The website PDF is a generated
 copy. Do not edit it independently or copy a tailored application CV over it.
 
-From the career workspace, run:
+Build the website variant from a private copy of the CV source. The public version uses high-level employment bullets and describes the browser examples as portfolio demos. Preserve unrelated work history, education and contact fields. The private application CV can include more detail and must never overwrite the public version.
 
-```sh
-python services/automation/master_profile.py --write-source
-python services/automation/export_master_cv.py --output /path/to/output --homepage /path/to/this/homepage
-```
-
-This copies the same validated PDF used by the master CV build, updates the asset
-manifest and exports public profile fields to `lib/professional-profile.json`.
-The profile records the source revision, content fingerprint and PDF checksum.
-The website test rejects a PDF that no longer matches that export.
+Use the private CV exporter to generate the PDF, profile and asset checksums together. The website tests check the PDF fingerprint, public profile and project attribution. Review both rendered pages and extracted text before publishing. A local variant can set the sourceDirty flag in the export metadata.
 
 Only the explicit public projection belongs here. Never copy the private
 `applicant-facts.json`, application answers, employer evidence or submitted documents

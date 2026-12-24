@@ -83,19 +83,19 @@ export default function PlatformDemo() {
     : diffs[sample];
 
   function openPullRequest() {
-    trace("forgejo", "Pull request #12 opened. CI checks passed: build and unit tests.", "ok");
-    trace("worker", "Webhook stored as review job 41 in SQLite before any model call.");
+    trace("repository", "Pull request #12 opened. CI checks passed: build and unit tests.", "ok");
+    trace("worker", "Queued sample review 41.");
     if (restart) {
       trace("worker", "Service restarted while job 41 was running.", "warn");
       trace(
         "worker",
-        "On startup, job 41 had an expired lease and was resumed. No partial comment was posted.",
+        "Resumed the sample review without posting an unfinished comment.",
       );
     }
     if (inject)
       trace(
         "model",
-        "Diff sent as quoted data. The note addressed to the reviewer was read as code, not as an instruction.",
+        "Ignored the example instruction inside the code comment.",
       );
     trace(
       "model",
@@ -108,14 +108,14 @@ export default function PlatformDemo() {
         finding.kept ? "ok" : "warn",
       );
     trace(
-      "forgejo",
+      "repository",
       `Posted one advisory review comment with ${kept.length} finding${kept.length === 1 ? "" : "s"}.`,
     );
     setReviewed(true);
   }
 
   function replay() {
-    trace("forgejo", "The same webhook was delivered again for head commit a1b2c3d.");
+    trace("repository", "The same webhook was delivered again for head commit a1b2c3d.");
     trace(
       "worker",
       "Job for this pull request and head commit already completed. No new comment.",
@@ -286,7 +286,7 @@ export default function PlatformDemo() {
             onChange={(event) => {
               setApproved(event.target.checked);
               trace(
-                "forgejo",
+                "repository",
                 event.target.checked
                   ? "Human approval recorded by the sample reviewer."
                   : "Human approval withdrawn.",
@@ -312,15 +312,15 @@ export default function PlatformDemo() {
           className="demo-button"
           disabled={!reviewed || !approved || merged}
           onClick={() => {
-            trace("forgejo", "Merge allowed: checks passed and a person approved.", "ok");
-            trace("forgejo", "The AI findings were shown to the approver and not used as a gate.");
+            trace("repository", "Merge allowed: checks passed and a person approved.", "ok");
+            trace("repository", "The AI findings were shown to the approver and not used as a gate.");
             setMerged(true);
           }}
         >
           Merge sample pull request
         </button>
         <p className="demo-caption">
-          A reconstruction of the review flow. No model, repository or hosting
+          This review uses prepared examples. No model, repository or hosting
           service is called.
         </p>
       </div>

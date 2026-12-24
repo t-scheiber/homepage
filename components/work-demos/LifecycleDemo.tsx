@@ -10,11 +10,9 @@ interface Step {
   state: StepState;
 }
 
-const PRIVATE_ADDRESS = "alex.private@example.com";
-
 export default function LifecycleDemo() {
   const trace = useTrace();
-  const [scenario, setScenario] = useState("returning");
+  const [scenario, setScenario] = useState("starting");
   const [failure, setFailure] = useState(true);
   const [equipment, setEquipment] = useState(true);
   const [ran, setRan] = useState(false);
@@ -26,32 +24,31 @@ export default function LifecycleDemo() {
     if (future)
       return [
         {
-          title: "Read HR record",
-          detail: "Start date is in the future. Not a departure",
+          title: "Check the start date",
+          detail: "The first day has moved",
           state: "done",
         },
         {
-          title: "Evaluate removal event",
-          detail: "Held. A group removal alone does not mean someone is leaving",
+          title: "Review the welcome session",
+          detail: "Wait for the new date before booking",
           state: "held",
         },
         {
           title: "Preserve equipment preparation",
-          detail: "No offboarding changes",
+          detail: "Keep the reserved kit",
           state: "done",
         },
       ];
     const skipped = retried ? " · Skipped on retry, already done" : "";
     return [
       {
-        title: "Read HR record",
-        detail: leaving ? "Departure confirmed" : "Return from leave confirmed",
+        title: "Check the start date",
+        detail: leaving ? "Departure confirmed" : "First day confirmed",
         state: "done",
       },
       {
-        title: "Update inventory record",
-        detail:
-          (leaving ? "Record deactivated" : "Record reactivated") + skipped,
+        title: "Update desk assignment",
+        detail: (leaving ? "Desk released" : "Desk reserved") + skipped,
         state: "done",
       },
       equipment
@@ -59,22 +56,22 @@ export default function LifecycleDemo() {
             title: "Coordinate equipment",
             detail:
               (leaving
-                ? `Return invitation queued for ${PRIVATE_ADDRESS}`
-                : "Existing preparation preserved") + skipped,
+                ? "Equipment collection added to the checklist"
+                : "Starter kit prepared") + skipped,
             state: "done",
           }
         : {
             title: "Coordinate equipment",
             detail: leaving
-              ? "No assigned equipment · No invitation sent"
+              ? "No assigned equipment · No collection needed"
               : "No assigned equipment · Nothing to prepare",
             state: "held",
           },
       {
-        title: "Directory / mailbox step",
+        title: "Book a handover session",
         detail: failure
           ? "Service unavailable · Needs follow-up"
-          : "Sample operation confirmed",
+          : "Session booked",
         state: failure ? "failed" : "done",
       },
     ];
@@ -83,54 +80,26 @@ export default function LifecycleDemo() {
   function run() {
     setRan(true);
     setRetried(false);
-    trace("hr", "Group removal event received for Alex Morgan.");
-    if (future) {
+    trace("checklist", "Started the sample checklist for Alex Morgan.");
+    for (const step of steps()) {
       trace(
-        "hr",
-        "Start date is in the future, so this is not a departure. Offboarding held.",
-        "warn",
+        "tasks",
+        `${step.title} · ${step.detail}`,
+        step.state === "failed"
+          ? "error"
+          : step.state === "held"
+            ? "warn"
+            : "ok",
       );
-      trace("inventory", "Equipment preparation left unchanged.", "ok");
-      return;
     }
-    trace(
-      "inventory",
-      leaving ? "Inventory record deactivated." : "Inventory record reactivated.",
-      "ok",
-    );
-    if (!equipment)
-      trace(
-        "inventory",
-        "No equipment assigned. No return invitation is created.",
-      );
-    else if (leaving)
-      trace(
-        "mailer",
-        `Return invitation queued for the private address ${PRIVATE_ADDRESS}. The work mailbox is about to close.`,
-        "ok",
-      );
-    else trace("inventory", "Existing equipment preparation kept.", "ok");
-    if (failure)
-      trace(
-        "directory",
-        "Directory service unavailable. Step marked failed, run reported as partial.",
-        "error",
-      );
-    else trace("directory", "Directory and mailbox step confirmed.", "ok");
   }
 
   function retry() {
     setFailure(false);
     setRan(true);
     setRetried(true);
-    trace("hr", "Retry started for the same event.");
-    trace(
-      "inventory",
-      equipment
-        ? "Inventory and equipment steps already done in the first run. Skipped, not repeated."
-        : "Inventory step already done in the first run. Skipped, not repeated.",
-    );
-    trace("directory", "Directory and mailbox step confirmed on retry.", "ok");
+    trace("checklist", "Skipped the completed tasks.");
+    trace("calendar", "Handover session booked.", "ok");
   }
 
   function resetRun() {
@@ -155,9 +124,9 @@ export default function LifecycleDemo() {
               resetRun();
             }}
           >
-            <option value="returning">Returning from temporary leave</option>
+            <option value="starting">First day at the studio</option>
             <option value="leaving">Confirmed departure</option>
-            <option value="future">Group removal before a future start</option>
+            <option value="future">Postponed start</option>
           </select>
         </div>
         <label className="demo-check">
@@ -170,7 +139,7 @@ export default function LifecycleDemo() {
               resetRun();
             }}
           />
-          Simulate a directory outage
+          Simulate a calendar outage
         </label>
         <label className="demo-check">
           <input
@@ -209,15 +178,13 @@ export default function LifecycleDemo() {
           </DemoStatus>
         ) : future ? (
           <DemoStatus tone="success">
-            Preparation preserved. A group removal alone does not establish that
-            someone is leaving.
+            Preparation preserved. The booking can wait for the new date.
           </DemoStatus>
         ) : failure ? (
           <>
             <DemoStatus tone="warning">
-              Partially completed. Inventory work is preserved, but the
-              directory step needs follow-up. The run is not reported as fully
-              successful.
+              Partially completed. The calendar is offline. Retry the booking
+              when it comes back.
             </DemoStatus>
             <button className="demo-secondary" onClick={retry}>
               Retry with service available
@@ -232,12 +199,12 @@ export default function LifecycleDemo() {
         )}
         <dl className="demo-facts">
           <div>
-            <dt>Return invitations go to</dt>
-            <dd>The private address on file, only if equipment is assigned</dd>
+            <dt>Retry rule</dt>
+            <dd>Only repeat the unfinished task</dd>
           </div>
         </dl>
         <p className="demo-caption">
-          This illustrates the control flow, not an actual employee operation.
+          The studio, calendar and staff record are fictional.
         </p>
       </div>
     </div>

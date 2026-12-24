@@ -183,7 +183,7 @@ The homepage animation rules live in `styles/home.css`. The contours draw around
 
 ### Work-page patterns
 
-The work section has nine case studies and eight further-project summaries. Each case study runs problem and constraints, a five-step flow diagram, the demo with its trace, options weighed (ruled out and chosen, marked with a text label), what was built, what shipped and how it was checked. The further-project list uses native disclosure elements. Technology labels use text and a bottom rule rather than filled pills.
+The work section has nine case studies and eight further-project summaries. Each case study runs problem and constraints, a five-step flow diagram, the demo with its trace, options weighed (ruled out and chosen, marked with a text label), a short feature list and an outcome visitors can check. The further-project list uses native disclosure elements. Technology labels use text and a bottom rule rather than filled pills.
 
 The scheduler uses a semantic table with column and row headers. Status descriptions and controls remain visible alongside color. Demo state is local to the browser and uses fictional data. These patterns describe this page; they are not a required composition for every portfolio section.
 

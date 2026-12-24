@@ -29,7 +29,7 @@ export default function SchedulerDemo() {
   function check(nextTime: string, nextRoom: string) {
     const free = rooms.find((r) => r.name === nextRoom)!.busy !== nextTime;
     trace(
-      "graph",
+      "calendar",
       `Checked ${nextRoom} at ${nextTime}: ${free ? "free" : "busy"}.`,
       free ? "ok" : "warn",
     );
@@ -42,7 +42,7 @@ export default function SchedulerDemo() {
     setRuns(run);
     trace("reconcile", "Compared the Design group with attendees on future occurrences.", "info");
     if (run === 1) {
-      trace("graph", "Added Sam to 17, 24 and 31 Mar.", "ok");
+      trace("calendar", "Added Sam to 17, 24 and 31 Mar.", "ok");
       trace("reconcile", "Skipped 3 and 10 Mar. Past meetings are never changed.", "info");
     } else {
       trace("reconcile", "No differences found. Nothing written.", "ok");
@@ -150,8 +150,8 @@ export default function SchedulerDemo() {
           disabled={!available || prepared}
           onClick={() => {
             setPrepared(true);
-            trace("graph", `Rechecked ${room} at ${time} just before booking: free.`, "ok");
-            trace("scheduler", "Teams meeting and room booking prepared together. No invitation sent.", "ok");
+            trace("calendar", `Rechecked ${room} at ${time} just before booking: free.`, "ok");
+            trace("scheduler", "Video meeting and room booking prepared together. No invitation sent.", "ok");
           }}
         >
           Prepare sample event

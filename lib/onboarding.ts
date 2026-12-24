@@ -3,7 +3,7 @@ export type Joiner = {
   name: string;
   department: string;
   role: string;
-  allowance: "team" | "standard" | "manager" | "role";
+  allowance: "team" | "standard" | "design" | "role";
 } & ({ remote: true; destination: Destination } | { remote: false });
 
 export const joiners: Joiner[] = [
@@ -25,14 +25,14 @@ export const joiners: Joiner[] = [
   {
     name: "Sam",
     department: "Sales",
-    role: "Team lead",
-    allowance: "manager",
+    role: "Presentation designer",
+    allowance: "design",
     remote: false,
   },
   {
     name: "Mia",
     department: "Operations",
-    role: "Senior specialist",
+    role: "Video editor",
     allowance: "role",
     remote: true,
     destination: "CH",
@@ -76,8 +76,8 @@ export function laptopDecision(person: Joiner) {
   const reason = {
     team: `${name} works in Engineering, where this sample team uses both laptops.`,
     standard: `${name} gets a Lenovo, the standard laptop for this role.`,
-    manager: `${name} manages direct reports, so both laptop options are available.`,
-    role: `${name} can choose either laptop based on the seniority of the role.`,
+    design: `${name} prepares presentations for both platforms and can choose either laptop.`,
+    role: `${name} edits video with tools that run on both laptops, so either model works.`,
   };
   return {
     eligible: allowance !== "standard",

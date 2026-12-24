@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "source": "career-workspace/services/cv",
   "sourceRevision": "8a74cb8204cd5a9e971612fbf5edbfbe82a3d4a8",
-  "contentHash": "873f7dfb4f8fa13fa2ed64571d9e7f02689b866b9ca4577b9144a6d608e60ae6",
-  "sourceDirty": false,
-  "pdfSha256": "db53f020d47ffcb6857fdb4587a1201de9e3eaf1cbd6ffa559376045f37432d6",
+  "contentHash": "71fec9646ae100a1a6a84f1231f1f6f1318f4ce9f3c9045d6733c88c0dbab9f7",
+  "sourceDirty": true,
+  "pdfSha256": "195a06b84d5f2351338a291b375ffbb0785ed396f785a10c516a10bd1808b0fb",
   "profile": {
     "name": "Thomas Scheiber",
     "email": "mail@thomasscheiber.com",
@@ -15,7 +15,7 @@
       "linkedin": "https://www.linkedin.com/in/thomas-scheiber/"
     },
     "headline": "Software Development & Automation | Internal Applications, APIs & Cloud Deployment",
-    "about": "I build software for internal operations: web applications, automation and tools that colleagues use to manage their work. At Refurbed, my work covered application development and deployment, identity integrations and endpoint automation.\n\nI work with Next.js, React, TypeScript, Python and PowerShell. Recent projects include a Git and deployment platform pilot, an optional online Git course and an advisory AI code reviewer. I deployed internal applications to Google Cloud Run through GitLab CI/CD. My background in IT administration helps me understand the support and operational problems these tools need to solve.\n\nI also build websites and applications as a freelance web developer. I hold a B.Sc. in Engineering in Smart Homes and Assistive Technologies from FH Technikum Wien and am studying for a master's in Software Engineering at TU Wien.",
+    "about": "I build custom software and automate repetitive work. I use TypeScript, Python and PowerShell to connect applications and build tools for the people who use them. I also develop websites and web applications for freelance clients.",
     "employment": [
       {
         "employer": "Refurbed Marketplace GmbH",
@@ -24,10 +24,10 @@
         "end": "2026-12",
         "location": "Vienna, Austria",
         "cv_bullets": [
-          "Developed and deployed internal applications with GitLab CI/CD and Google Cloud Run, including Entra ID sign-in, Microsoft Graph integrations and Cloud SQL databases.",
-          "Deployed a Forgejo and Coolify pilot on existing company hardware for colleagues to host and deploy applications, with access controls, AI review and recovery documentation.",
-          "Replaced USB-drive imaging with Microsoft Intune and Autopilot Device Preparation v2, adding PowerShell setup automation and PXE boot.",
-          "Managed endpoints, networking and user support in a two-person IT team."
+          "Built tools for employee onboarding, laptop setup and meeting scheduling.",
+          "Connected web applications to identity services and automated routine account administration.",
+          "Automated software installation and helped colleagues troubleshoot their devices.",
+          "Managed laptops and network equipment and provided day-to-day IT support."
         ],
         "status": "ending_agreed"
       },

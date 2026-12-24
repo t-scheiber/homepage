@@ -228,7 +228,7 @@ try {
         );
         if (id === "training") {
           const live = await frame.locator("[role=status]").textContent();
-          assert.match(live, /Git course\. Work through a short original Git exercise/);
+          assert.match(live, /Git course\. Read the sample Git output/);
           assert.doesNotMatch(live, /Connect the workspace|revoked/);
         }
         if (id === "equipment") {
@@ -283,14 +283,14 @@ try {
           await key(check("I have reviewed this sample reply"), "Space");
           await key(button("Accept reviewed draft"));
           await status("Nothing has been sent");
-          await choose(page.locator("#support-source"), "Reo");
-          assert.equal(await page.locator("#support-source").inputValue(), "reopened");
+          await choose(page.locator("#support-source"), "Under");
+          assert.equal(await page.locator("#support-source").inputValue(), "review");
           await key(button("Generate sample draft"));
           assert.doesNotMatch(
             await page
               .getByRole("textbox", { name: "Editable reply draft" })
               .inputValue(),
-            /similar resolved case/,
+            /test sound/,
           );
           assert.ok(await button("Accept reviewed draft").isDisabled());
         } else if (id === "devices") {
@@ -316,7 +316,7 @@ try {
           await status("All sample steps confirmed");
           await choose(
             page.getByRole("combobox", { name: "Example event" }),
-            "Group",
+            "Postponed",
           );
           assert.equal(await page.locator("#lifecycle-event").inputValue(), "future");
           await key(button("Run sample workflow"));
@@ -423,7 +423,7 @@ try {
         if (id === "lifecycle")
           assert.equal(
             await page.locator("#lifecycle-event").inputValue(),
-            "returning",
+            "starting",
           );
         if (id === "scheduler")
           assert.ok(await button("Prepare sample event").isDisabled());
@@ -467,7 +467,7 @@ try {
         .textContent();
       assert.match(
         historyStatus,
-        /Git course\. Work through a short original Git exercise/,
+        /Git course\. Read the sample Git output/,
       );
       assert.doesNotMatch(historyStatus, /Connect the workspace|revoked/);
       // Addresses from before the case studies had their own pages.

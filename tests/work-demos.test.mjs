@@ -5,7 +5,7 @@ const { createElement } = await import("react");
 const { default: CaseStudy } = await applicationModule(
   "components/CaseStudy.tsx",
 );
-const { workProjects, workHref } = await applicationModule(
+const { workProjects, workHref, furtherProjects } = await applicationModule(
   "lib/work-projects.ts",
 );
 const components = {
@@ -153,11 +153,10 @@ test("the AI reviewer drops unsupported findings, ignores replays and leaves the
   assert.match(view.container.querySelector(".demo-run-list").textContent, /0 kept · 1 dropped/);
 });
 
-test("support drafts require review, list skipped extraction and exclude reopened sources", async (t) => {
+test("drafts require review and avoid advice from an unpublished guide", async (t) => {
   const view = await demo(t, "support");
-  assert.equal(view.container.querySelectorAll(".demo-run-list li").length, 3);
   await click(view, "Generate sample draft");
-  assert.match(view.container.querySelector("textarea").value, /similar resolved case/);
+  assert.match(view.container.querySelector("textarea").value, /test sound/);
   assert.equal(button(view, "Accept reviewed draft").disabled, true);
   await view.click(view.container.querySelector('input[type="checkbox"]'));
   await click(view, "Accept reviewed draft");
@@ -165,10 +164,10 @@ test("support drafts require review, list skipped extraction and exclude reopene
   await view.click(view.container.querySelector('input[type="checkbox"]'));
   assert.doesNotMatch(status(view), /accepted/, "withdrawing review withdraws acceptance");
   assert.equal(button(view, "Accept reviewed draft").disabled, true);
-  await select(view, "#support-source", "reopened");
+  await select(view, "#support-source", "review");
   assert.equal(view.container.querySelector("textarea"), null);
   await click(view, "Generate sample draft");
-  assert.doesNotMatch(view.container.querySelector("textarea").value, /similar resolved case/);
+  assert.doesNotMatch(view.container.querySelector("textarea").value, /test sound/);
   assert.match(view.container.querySelector("textarea").value, /could you tell us/);
   assert.equal(button(view, "Accept reviewed draft").disabled, true);
 });
@@ -194,7 +193,7 @@ test("devices refuse personal setup, retry only the failed app and finish setup"
   assert.match(status(view), /no device was enrolled/);
 });
 
-test("lifecycle reports partial failure, skips completed steps on retry and only invites people with equipment", async (t) => {
+test("lifecycle reports partial failure, skips completed steps on retry and only collects assigned equipment", async (t) => {
   const view = await demo(t, "lifecycle");
   await click(view, "Run sample workflow");
   assert.match(status(view), /Partially completed/);
@@ -205,17 +204,17 @@ test("lifecycle reports partial failure, skips completed steps on retry and only
   await click(view, "Run sample workflow");
   assert.match(status(view), /confirmed on the first run/);
   assert.doesNotMatch(status(view), /Retrying/, "no retry claim without a retry");
-  assert.match(view.container.querySelector(".demo-run-list").textContent, /alex\.private@example\.com/);
+  assert.match(view.container.querySelector(".demo-run-list").textContent, /Equipment collection added/);
   await view.click(view.container.querySelectorAll('input[type="checkbox"]')[1]);
   await click(view, "Run sample workflow");
-  assert.match(view.container.querySelector(".demo-run-list").textContent, /No invitation sent/);
+  assert.match(view.container.querySelector(".demo-run-list").textContent, /No collection needed/);
   await select(view, "#lifecycle-event", "future");
   await click(view, "Run sample workflow");
   assert.match(status(view), /Preparation preserved/);
   assert.equal(view.container.querySelectorAll(".demo-run-list li").length, 3);
 });
 
-test("guest access keeps states separate and the fixed flow sends a working link", async (t) => {
+test("guest access keeps states separate and the preview follows the selected permission", async (t) => {
   const view = await demo(t, "access");
   await click(view, "Submit sample request");
   assert.match(status(view), /has not granted any access/);
@@ -226,23 +225,21 @@ test("guest access keeps states separate and the fixed flow sends a working link
   await click(view, "Submit sample request");
   await click(view, "Simulate approval");
   assert.match(status(view), /No real permissions changed/);
-  assert.match(view.container.querySelector(".demo-email").textContent, /redemption, then folder/);
+  assert.match(view.container.querySelector(".demo-email").textContent, /Folder link.*Design handoff/);
   await click(view, "Follow the guest's link");
   assert.match(status(view), /directly/);
   await click(view, "Reset demo");
-  await view.click(view.container.querySelector('input[name="access-flow"][value="before"]'));
+  await view.click(view.container.querySelector('input[value="existing"]'));
   await click(view, "Submit sample request");
   await click(view, "Simulate approval");
-  assert.match(view.container.querySelector(".demo-email").textContent, /request form/);
-  await click(view, "Follow the guest's link");
-  assert.match(status(view), /duplicate request/);
+  assert.match(view.container.querySelector(".demo-email").textContent, /Access ready/);
 });
 
-test("connections store only ciphertext, refuse requests after revoke and migrate in stages", async (t) => {
+test("connections allow read-only access and refuse requests after revocation", async (t) => {
   const view = await demo(t, "connections");
   assert.equal(button(view, "Run sample sync").disabled, true);
   await click(view, "Connect sample workspace");
-  assert.match(view.container.querySelector(".demo-facts").textContent, /Ciphertext/);
+  assert.match(view.container.querySelector(".demo-facts").textContent, /Read selected pages/);
   await click(view, "Run sample sync");
   assert.equal(view.container.querySelectorAll(".demo-document-list li").length, 3);
   await click(view, "Revoke sample connection");
@@ -251,10 +248,8 @@ test("connections store only ciphertext, refuse requests after revoke and migrat
   assert.match(status(view), /revoked/);
   await click(view, "Let the script ask anyway");
   assert.match(status(view), /refused the script's token request/);
-  await click(view, "Deploy dual read");
-  await click(view, "Re-encrypt the legacy row");
-  await click(view, "Verify and remove plaintext");
-  assert.equal(view.container.querySelectorAll('.demo-steps li[data-complete="true"]').length, 3);
+  await click(view, "Connect sample workspace");
+  assert.equal(button(view, "Run sample sync").disabled, false);
 });
 
 test("scheduling blocks conflicts and reconciliation only touches future occurrences, once", async (t) => {
@@ -438,4 +433,11 @@ test("a timeout holds Swiss pickup until lookup and never resends customs data",
   await click(view, "Reset demo");
   assert.equal(find(".demo-pickup"), null);
   assert.doesNotMatch(find(".demo-aside").textContent, /customs/);
+});
+
+test("the gallery has nine fictional demos and eight independent contributions", () => {
+  assert.equal(workProjects.length, 9);
+  assert.equal(furtherProjects.length, 8);
+  assert.doesNotMatch(JSON.stringify([...workProjects, ...furtherProjects]), /refurbed|internal pilot|production use/i);
+  for (const item of workProjects) assert.match(item.context, /Fictional scenario/);
 });

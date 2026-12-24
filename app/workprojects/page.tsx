@@ -7,7 +7,7 @@ import { SOCIAL_LINKS } from "@/lib/constants";
 import "@/styles/work-projects.css";
 
 const description =
-  "Nine internal tools Thomas Scheiber built at Refurbed, each as a case study: the problem, the options he weighed, and an interactive rebuild that shows what the real system does underneath.";
+  "Try nine interactive demos by Thomas Scheiber, including laptop ordering, code review and meeting scheduling. Explore eight more automation projects.";
 export const metadata: Metadata = {
   title: "Work projects",
   description,
@@ -35,11 +35,9 @@ export default function WorkProjectsPage() {
         <h1>Workflows you can try.</h1>
         <div>
           <p>
-            From July 2024 to December 2026 I built internal tools at Refurbed
-            in a two-person IT team, usually from the first idea through to
-            deployment. Pick one, read what went wrong before it existed, then
-            break a rebuilt version with fictional data. Each case study ends
-            with what I ruled out and why.
+            Choose a laptop for a new starter, review a code change or book a
+            meeting room. These nine demos use fictional scenarios. Try a
+            different choice and see what changes.
           </p>
           <a href="#more-work">
             Browse smaller projects <ArrowIcon />
@@ -74,11 +72,8 @@ export default function WorkProjectsPage() {
         aria-labelledby="more-work-title"
       >
         <header>
-          <h2 id="more-work-title">More behind the scenes.</h2>
-          <p>
-            Other applications and integrations I worked on at Refurbed between
-            2024 and 2026. Open a project to see my contribution.
-          </p>
+          <h2 id="more-work-title">Eight more projects.</h2>
+          <p>Open a project to see what I worked on and who it helped.</p>
         </header>
         <div className="work-project-index">
           {furtherProjects.map((project) => (
@@ -117,9 +112,8 @@ export default function WorkProjectsPage() {
       </section>
       <footer className="work-page-footer">
         <p>
-          These are simplified reconstructions with fictional data. The demos
-          explain the workflows without exposing employer systems, code or
-          information.
+          The demos run in your browser with sample data. You can try every step
+          without creating an account.
         </p>
         <div className="work-page-next">
           <a href={`mailto:${SOCIAL_LINKS.email}`}>

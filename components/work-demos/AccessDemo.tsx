@@ -8,13 +8,12 @@ const GUEST = "jamie@partner.example";
 
 export default function AccessDemo() {
   const trace = useTrace();
-  const [flow, setFlow] = useState<"before" | "after">("after");
   const [guestType, setGuestType] = useState<"new" | "existing">("new");
   const [resource, setResource] = useState("Project Orion / Design handoff");
   const [permission, setPermission] = useState("Read");
   const [state, setState] = useState<State>("draft");
   const [followed, setFollowed] = useState(false);
-  const fixed = flow === "after";
+
   const draft = state === "draft";
   const access = permission.toLowerCase();
 
@@ -28,33 +27,8 @@ export default function AccessDemo() {
   function approve() {
     setState("approved");
     trace("flow", "Approval recorded by the resource owner.", "ok");
-    if (!fixed) {
-      trace("graph", `${permission} permission granted on ${resource}.`);
-      trace(
-        "mailer",
-        "Generic invitation sent. Its link points at the request form, not the folder.",
-        "warn",
-      );
-      return;
-    }
-    trace(
-      "graph",
-      guestType === "new"
-        ? `Guest ${GUEST} created without a separate invitation email.`
-        : `Existing guest ${GUEST} found. No new account created.`,
-    );
-    trace(
-      "graph",
-      `${permission} permission granted, then read back: ${access} access confirmed.`,
-      "ok",
-    );
-    trace(
-      "mailer",
-      guestType === "new"
-        ? "One access-ready email sent with the redemption link and the folder link."
-        : "One access-ready email sent with the direct folder link.",
-      "ok",
-    );
+    trace("folder", `${permission} access approved for ${GUEST}.`, "ok");
+    trace("preview", "The invitation is ready to preview.", "ok");
   }
 
   function reject() {
@@ -68,29 +42,13 @@ export default function AccessDemo() {
 
   function follow() {
     setFollowed(true);
-    if (fixed)
-      trace(
-        "graph",
-        guestType === "new"
-          ? "Guest redeemed the invitation and landed on the folder."
-          : "Guest opened the folder directly.",
-        "ok",
-      );
-    else {
-      trace("app", "Guest link opened the request form again.", "warn");
-      trace(
-        "app",
-        "Duplicate request REQ-1043 submitted by the guest for access they already have.",
-        "error",
-      );
-    }
+    trace("folder", `Opened ${resource} with ${access} access.`, "ok");
   }
 
-  const email = fixed
-    ? guestType === "new"
-      ? `Your ${access} access to ${resource} is ready. 1. Accept the guest invitation. 2. Open the folder.`
-      : `Your ${access} access to ${resource} is ready. Open the folder.`
-    : "You have been invited to collaborate. Open the link to continue.";
+  const email =
+    guestType === "new"
+      ? `Welcome, Jamie. Open ${resource} to get started with ${access} access.`
+      : `Your ${access} access to ${resource} is ready. Open the folder.`;
 
   return (
     <div className="demo-split">
@@ -99,26 +57,6 @@ export default function AccessDemo() {
           title="Request access for a partner"
           detail="Example request · External collaboration"
         />
-        <fieldset className="demo-options" disabled={!draft}>
-          <legend>Flow version</legend>
-          {(
-            [
-              ["before", "Before the fix"],
-              ["after", "After the fix"],
-            ] as const
-          ).map(([value, label]) => (
-            <label key={value} data-selected={flow === value}>
-              <input
-                type="radio"
-                name="access-flow"
-                value={value}
-                checked={flow === value}
-                onChange={() => setFlow(value)}
-              />
-              {label}
-            </label>
-          ))}
-        </fieldset>
         <div className="demo-field">
           <label htmlFor="access-resource">Shared resource</label>
           <select
@@ -182,16 +120,12 @@ export default function AccessDemo() {
             Decision recorded
           </li>
           <li data-complete={state === "approved"}>Access granted</li>
-          <li data-complete={state === "approved" && fixed}>
-            Access read back
-          </li>
+          <li data-complete={followed}>Folder opened</li>
         </ol>
         <DemoStatus
           tone={
             state === "approved"
-              ? !fixed && followed
-                ? "warning"
-                : "success"
+              ? "success"
               : state === "rejected"
                 ? "warning"
                 : "neutral"
@@ -203,11 +137,9 @@ export default function AccessDemo() {
               ? "Pending approval. Submitting the form has not granted any access."
               : state === "rejected"
                 ? "Sample request rejected. Access remains ungranted. The requester was notified."
-                : followed && fixed
-                  ? `The link opened ${resource} directly. No second request was needed. No real permissions changed.`
-                  : followed
-                    ? "The link opened the request form again, so the guest filed a duplicate request. No real permissions changed."
-                    : `Sample approval recorded: ${access} access to ${resource}. No real permissions changed.`}
+                : followed
+                  ? `The link opened ${resource} directly. No real permissions changed.`
+                  : `Sample approval recorded: ${access} access to ${resource}. No real permissions changed.`}
         </DemoStatus>
         {state === "pending" && (
           <div className="demo-actions">
@@ -223,16 +155,10 @@ export default function AccessDemo() {
           <>
             <div className="demo-email">
               <strong>
-                {fixed ? "Access ready" : "Generic invitation"} · to {GUEST}
+                {guestType === "new" ? "Welcome" : "Access ready"} · to {GUEST}
               </strong>
               <p>{email}</p>
-              <span>
-                {fixed
-                  ? guestType === "new"
-                    ? "Links: redemption, then folder"
-                    : "Link: folder"
-                  : "Link: request form"}
-              </span>
+              <span>Folder link · {resource}</span>
             </div>
             <button
               className="demo-secondary"

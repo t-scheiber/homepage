@@ -13,26 +13,25 @@ export default function SupportDemo() {
   const active = source === "active";
 
   function generate() {
-    trace("knowledge", "2 maintained articles matched: headset setup, meeting audio.");
     trace(
-      "sources",
+      "guide",
       active
-        ? "IT-108 eligible: resolved and unchanged since its fix was extracted."
-        : "IT-108 excluded: the ticket reopened after its fix was extracted.",
+        ? "Meeting audio guide available."
+        : "Guide under review. Leave out the suggested fix.",
       active ? "ok" : "warn",
     );
     trace(
-      "model",
+      "draft",
       active
-        ? "Draft generated from the articles and 1 prior case. Not sent."
-        : "Draft generated from the articles only. It asks for more details. Not sent.",
+        ? "Prepared the guide's advice."
+        : "Prepared a follow-up question.",
     );
     setGenerated(true);
     setReviewed(false);
     setAccepted(false);
     setDraft(
       active
-        ? "Hi Alex, please check which audio output is selected in your meeting settings. In a similar resolved case, selecting the headset instead of the display restored the audio. If that does not help, tell us which output is selected and we can investigate further."
+        ? "Hi Alex, open the meeting audio settings and select your headset as the output. Can you hear the test sound now?"
         : "Hi Alex, could you tell us which audio output is selected in your meeting settings and whether sound works in another application? That will help us narrow down the issue.",
     );
   }
@@ -77,7 +76,11 @@ export default function SupportDemo() {
                   // Withdrawing the review also withdraws the acceptance.
                   if (!event.target.checked) {
                     if (accepted)
-                      trace("editor", "Review withdrawn. The draft left the reply editor.", "warn");
+                      trace(
+                        "editor",
+                        "Review withdrawn. The draft left the reply editor.",
+                        "warn",
+                      );
                     setAccepted(false);
                   }
                 }}
@@ -88,7 +91,11 @@ export default function SupportDemo() {
               className="demo-button"
               disabled={!reviewed || !draft.trim() || accepted}
               onClick={() => {
-                trace("editor", "Reviewed draft placed in the reply editor.", "ok");
+                trace(
+                  "editor",
+                  "Reviewed draft placed in the reply editor.",
+                  "ok",
+                );
                 trace("editor", "Nothing sent. Staff send replies themselves.");
                 setAccepted(true);
               }}
@@ -106,7 +113,7 @@ export default function SupportDemo() {
       <div className="demo-aside">
         <h4>Source matters</h4>
         <div className="demo-field">
-          <label htmlFor="support-source">State of the prior case</label>
+          <label htmlFor="support-source">Audio guide status</label>
           <select
             id="support-source"
             value={source}
@@ -115,11 +122,12 @@ export default function SupportDemo() {
               trace(
                 "sources",
                 next === "active"
-                  ? "IT-108 resolved again. Its fix is eligible for new drafts."
-                  : "IT-108 reopened. Its fix was removed from the eligible set.",
+                  ? "Guide published. Its advice is available again."
+                  : "Guide under review. Its advice is on hold.",
                 next === "active" ? "ok" : "warn",
               );
-              if (generated) trace("editor", "The earlier draft was discarded.");
+              if (generated)
+                trace("editor", "The earlier draft was discarded.");
               setSource(next);
               setGenerated(false);
               setDraft("");
@@ -127,55 +135,22 @@ export default function SupportDemo() {
               setAccepted(false);
             }}
           >
-            <option value="active">Resolved · Source unchanged</option>
-            <option value="reopened">Reopened · Fix no longer eligible</option>
+            <option value="active">Published</option>
+            <option value="review">Under review</option>
           </select>
         </div>
         <div className="demo-evidence">
-          <strong>Prior case IT-108</strong>
+          <strong>Meeting audio guide</strong>
           <p>
-            &quot;Selected the headset as the meeting output. Audio worked
-            again.&quot;
+            Choose the headset as your meeting output, then play the test sound.
           </p>
-          <span>Fictional staff resolution</span>
+          <span>Sample help article</span>
         </div>
         <DemoStatus tone={active ? "success" : "warning"}>
           {active
             ? "This source can inform a draft. It does not prove the same fix applies to the current request."
             : "This source is excluded. Generate another draft to see it ask for more information instead."}
         </DemoStatus>
-        <h4>Extraction log</h4>
-        <ol className="demo-run-list" aria-label="Learned fixes from resolved tickets">
-          <li data-state={active ? "done" : "failed"}>
-            <span className="demo-run-indicator" aria-hidden="true" />
-            <div>
-              <strong>IT-108</strong>
-              <span>
-                {active
-                  ? "Fix extracted · eligible"
-                  : "Fix extracted · excluded, ticket reopened"}
-              </span>
-            </div>
-          </li>
-          <li data-state="held">
-            <span className="demo-run-indicator" aria-hidden="true" />
-            <div>
-              <strong>IT-131</strong>
-              <span>Skipped · no staff resolution text</span>
-            </div>
-          </li>
-          <li data-state="failed">
-            <span className="demo-run-indicator" aria-hidden="true" />
-            <div>
-              <strong>IT-142</strong>
-              <span>Failed · output did not match the schema, retried next run</span>
-            </div>
-          </li>
-        </ol>
-        <p className="demo-caption">
-          Skipped and failed extractions stay visible to staff instead of
-          disappearing.
-        </p>
       </div>
     </div>
   );
