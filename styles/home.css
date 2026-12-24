@@ -354,8 +354,8 @@
 .project-switch {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  width: 318px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 424px;
   min-width: 0;
   padding: 4px;
   border: 1px solid var(--line);
@@ -365,7 +365,7 @@
 .project-switch > span {
   position: absolute;
   inset: 4px auto 4px 4px;
-  width: calc((100% - 8px) / 3);
+  width: calc((100% - 8px) / 4);
   background: var(--accent);
   border-radius: 8px;
 }
@@ -633,6 +633,9 @@
   }
   .project-switch {
     width: 100%;
+  }
+  .project-switch label {
+    font-size: clamp(12px, 3.7vw, 14px);
   }
   .home-project-link {
     padding: 20px 0;
