@@ -1575,3 +1575,29 @@ details[open] .work-index-plus {
 .demo-run-list [data-state="held"] div > span {
   color: var(--muted);
 }
+
+.demo-pickup {
+  margin-top: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.demo-pickup fieldset {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.demo-pickup h4 {margin-bottom: 8px;}
+.demo-pickup .demo-check {
+  border-bottom: 1px solid var(--line);
+  align-items: center;
+  margin: 0;
+  gap: 12px;
+}
+.demo-pickup .demo-check small {
+  display:block;
+  color:var(--muted);
+  font: 12px/1.5 var(--font-mono), monospace;
+}
+.demo-pickup .demo-button { margin-top: 10px; }
+.demo-pickup fieldset:disabled label {cursor:default}

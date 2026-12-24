@@ -250,13 +250,22 @@ try {
           await key(button("Submit request"));
           await status("checked the address again");
           await key(check("Simulate a carrier timeout"), "Space");
-          await key(button("Buy sample label"));
+          await key(button("Create sample label"));
           await status("outcome unknown");
-          assert.ok(await button("Buy sample label").isDisabled());
+          assert.ok(await button("Create sample label").isDisabled());
           await key(button("Retry label purchase"));
           await status("Retry refused");
           await key(button("Reconcile with carrier"));
           await status("no second label");
+          await key(radio("Mia"),"Space");
+          await key(button("Check address"));
+          await key(button("Submit request"));
+          await status("Swiss customs declaration");
+          await key(button("Create sample label"));
+          await status("SAMPLE-LBL-0417 recorded");
+          await key(page.locator('.demo-pickup input[value="SAMPLE-LBL-0416"]'),"Space");
+          await key(button("Book sample pickup"));
+          await status("collect 2 parcels");
         } else if (id === "platform") {
           await key(check("Hide an instruction to the reviewer in the diff"), "Space");
           await key(check("Restart the review service mid-review"), "Space");

@@ -7,7 +7,8 @@ import OnboardingChoices, {
   EquipmentOptions,
 } from "@/components/OnboardingChoices";
 import {
-  carrierCities,
+  cityFor,
+  destinations,
   joiners,
   laptopDecision,
   type Joiner,
@@ -42,7 +43,10 @@ export default function EquipmentDemo() {
   const [stage, setStage] = useState<Stage>("editing");
   const [retryRefused, setRetryRefused] = useState(false);
   const code = postcode.trim();
-  const expected = carrierCities[code];
+  const destination = person.remote ? person.destination : undefined;
+  const expected = destination && cityFor(destination, code);
+  const swiss = destination === "CH";
+  const recorded = stage === "labelled" || stage === "reconciled";
   const submitted = ["queued", "labelled", "uncertain", "reconciled"].includes(
     stage,
   );
@@ -52,8 +56,14 @@ export default function EquipmentDemo() {
     setPerson(next);
     setKit(standardKit);
     setStreet("Example Street 12");
-    setPostcode(next === joiners[0] ? "1020" : "8010");
-    setCity("Graz");
+    const sample = destinations[next.remote ? next.destination : "AT"];
+    setPostcode(sample.postcode);
+    // The Austrian example starts with an intentional mismatch.
+    setCity(
+      next.remote && next.destination === "CH"
+        ? sample.cities[sample.postcode]
+        : "Graz",
+    );
     setStage("editing");
     setRetryRefused(false);
     setTimeoutOption(false);
@@ -118,6 +128,7 @@ export default function EquipmentDemo() {
   }
 
   function applySuggestion() {
+    if (!expected) return;
     setCity(expected);
     trace("form", `City set to ${expected} from the carrier suggestion.`);
     trace("carrier", `Address lookup: ${code} ${expected} confirmed.`, "ok");
@@ -125,6 +136,11 @@ export default function EquipmentDemo() {
   }
 
   function submit() {
+    if (!person.remote || stage !== "checked") return;
+    if (!street.trim() || cityFor(person.destination, code) !== city.trim()) {
+      check();
+      return;
+    }
     trace(
       "server",
       `Rechecked ${code} ${city.trim()} with the carrier before saving.`,
@@ -137,8 +153,15 @@ export default function EquipmentDemo() {
     setStage("queued");
   }
 
-  function buyLabel() {
+  function createLabel() {
+    if (stage !== "queued" || !person.remote) return;
     trace("worker", `Claim ${CLAIM} acquired by attempt 1.`);
+    if (swiss) {
+      trace(
+        "carrier API",
+        "The app sends the customs declaration for the shipment to Switzerland in the background.",
+      );
+    }
     if (timeout) {
       trace(
         "carrier",
@@ -259,7 +282,10 @@ export default function EquipmentDemo() {
                     edit(() => setStreet(event.target.value))
                   }
                 />
-                <small>Use a fictional Austrian address.</small>
+                <small>
+                  Use a fictional address in{" "}
+                  {destinations[person.destination].name}.
+                </small>
               </div>
               <div className="demo-field-row">
                 <div className="demo-field">
@@ -296,8 +322,8 @@ export default function EquipmentDemo() {
                 </div>
               </div>
               <small id="postcode-help" className="demo-caption">
-                The form asks the carrier whether postal code and city belong
-                together. Austrian postal codes have four digits.
+                The demo checks the postal code and city against sample
+                addresses in {destinations[person.destination].name}.
               </small>
               {options}
               <div className="demo-actions">
@@ -322,10 +348,11 @@ export default function EquipmentDemo() {
                     className="demo-link-button"
                     type="button"
                     onClick={() => {
-                      setPostcode("1020");
+                      const sample = destinations[person.destination];
+                      setPostcode(sample.postcode);
                       trace(
                         "form",
-                        "Postal code restored to the sample value 1020.",
+                        `Postal code restored to the sample value ${sample.postcode}.`,
                       );
                       setStage("editing");
                     }}
@@ -402,7 +429,7 @@ export default function EquipmentDemo() {
           </>
         ) : (
           <>
-            <h4>Home delivery</h4>
+            <h4>Delivery to {destinations[person.destination].name}</h4>
             <ol className="demo-steps">
               <li data-complete={stage === "checked" || submitted}>
                 <span>Address checked in the form</span>
@@ -410,9 +437,16 @@ export default function EquipmentDemo() {
               <li data-complete={submitted}>
                 <span>Rechecked on the server</span>
               </li>
-              <li
-                data-complete={stage === "labelled" || stage === "reconciled"}
-              >
+              {swiss && (
+                <li data-complete={labelTaken}>
+                  <span>
+                    Customs declaration{" "}
+                    {labelTaken ? "sent" : "included automatically"} via the
+                    carrier API
+                  </span>
+                </li>
+              )}
+              <li data-complete={recorded}>
                 <span>Label recorded</span>
               </li>
             </ol>
@@ -427,14 +461,15 @@ export default function EquipmentDemo() {
             </label>
             {stage === "queued" && (
               <DemoStatus>
-                Request queued for IT. The server checked the address again
-                before creating the helpdesk request.
+                The server checked the address again. IT can now create the
+                label in one click.
+                {swiss &&
+                  " The app submits the Swiss customs declaration in the background."}
               </DemoStatus>
             )}
             {stage === "labelled" && (
               <DemoStatus tone="success">
-                Sample label bought and recorded on the claim. Further label
-                purchases for this shipment are locked.
+                {`Sample label ${LABEL} recorded. Another purchase for this parcel is blocked.`}
               </DemoStatus>
             )}
             {stage === "uncertain" && (
@@ -452,9 +487,9 @@ export default function EquipmentDemo() {
             <button
               className="demo-button"
               disabled={stage !== "queued"}
-              onClick={buyLabel}
+              onClick={createLabel}
             >
-              Buy sample label
+              Create sample label
             </button>
             {stage === "uncertain" && (
               <div className="demo-actions">
@@ -466,13 +501,86 @@ export default function EquipmentDemo() {
                 </button>
               </div>
             )}
+            {recorded && <PickupBooking destination={`${code} ${expected}`} />}
             <p className="demo-caption">
-              IT buys the label after the request arrives. No carrier is called
-              in this demo.
+              This simulation runs in your browser. It sends nothing to the
+              carrier.
             </p>
           </>
         )}
       </div>
     </div>
+  );
+}
+
+// Mounted only after the label is confirmed. Changing the starter or resetting
+// the demo discards this sample booking together with the old request.
+function PickupBooking({ destination }: { destination: string }) {
+  const trace = useTrace();
+  const labels = [
+    { id: LABEL, address: destination },
+    { id: "SAMPLE-LBL-0416", address: "8010 Graz" },
+    { id: "SAMPLE-LBL-0415", address: "1010 Wien" },
+  ];
+  const [selected, setSelected] = useState([LABEL]);
+  const [booked, setBooked] = useState(false);
+
+  function book() {
+    if (booked || !selected.length) return;
+    trace(
+      "carrier API",
+      `One pickup booked for tomorrow during office hours. Selected labels: ${selected.join(", ")}.`,
+      "ok",
+    );
+    setBooked(true);
+  }
+
+  return (
+    <section className="demo-pickup" aria-labelledby="sample-pickup-title">
+      <h4 id="sample-pickup-title">Courier pickup</h4>
+      <fieldset disabled={booked}>
+        <legend>
+          Choose the parcels the carrier should collect from the office
+          tomorrow.
+        </legend>
+        {labels.map(({ id, address }) => (
+          <label key={id} className="demo-check">
+            <input
+              type="checkbox"
+              value={id}
+              checked={selected.includes(id)}
+              onChange={(event) =>
+                setSelected(
+                  event.target.checked
+                    ? [...selected, id]
+                    : selected.filter((item) => item !== id),
+                )
+              }
+            />
+            <span>
+              {address}
+              <small>{id}</small>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      {booked ? (
+        <DemoStatus tone="success">{`Pickup booked for tomorrow during office hours. The carrier will collect ${selected.length} ${selected.length === 1 ? "parcel" : "parcels"} in this simulation.`}</DemoStatus>
+      ) : (
+        <>
+          <p className="demo-caption">
+            Tomorrow during office hours · {selected.length} selected
+          </p>
+          <button
+            type="button"
+            className="demo-button"
+            disabled={!selected.length}
+            onClick={book}
+          >
+            Book sample pickup
+          </button>
+        </>
+      )}
+    </section>
   );
 }

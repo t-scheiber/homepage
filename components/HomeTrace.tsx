@@ -11,7 +11,9 @@ import OnboardingChoices, {
 } from "@/components/OnboardingChoices";
 import {
   joiners,
-  carrierCities,
+  cityFor,
+  destinations,
+  type Joiner,
   standardKit,
   describeKit,
 } from "@/lib/onboarding";
@@ -64,6 +66,15 @@ const stages = {
 
 type Stage = keyof typeof stages;
 
+const swissMessages: Partial<Record<Stage, string>> = {
+  editing:
+    "Try a fictional Swiss address. The demo checks the postal code against the city.",
+  ready:
+    "Address accepted. When IT creates the label, the app sends the customs declaration through the carrier API in the background.",
+  labelled:
+    "Sample label created and customs details sent. What if the carrier fails to reply?",
+};
+
 export default function HomeTrace() {
   const [person, setPerson] = useState(joiners[0]);
   const [kit, setKit] = useState(standardKit);
@@ -80,19 +91,29 @@ export default function HomeTrace() {
     stage === "blocked" || stage === "uncertain" || stage === "prevented";
   const packed = step >= 2;
   const choosing = stage === "choosing";
-  const validCode = /^\d{4}$/.test(code.trim()) && !!carrierCities[code.trim()];
-  const matches = validCode && carrierCities[code.trim()] === city.trim();
+  const destination = person.remote ? person.destination : undefined;
+  const shipmentMessage =
+    destination === "CH" ? (swissMessages[stage] ?? message) : message;
+  const expectedCity = destination && cityFor(destination, code);
+  const matches = expectedCity && expectedCity === city.trim();
   const steps = person.remote
     ? ["Address", "Label", "Carrier"]
     : ["Laptop", "Office pickup"];
 
-  function reset() {
-    setPerson(joiners[0]);
-    setKit(standardKit);
+  function restoreAddress(target: Joiner) {
+    const sample = destinations[target.remote ? target.destination : "AT"];
     setStreet("Example Street 12");
-    setCity("Wien");
-    setCode("1020");
+    setCity(sample.cities[sample.postcode]);
+    setCode(sample.postcode);
+  }
+  function changePerson(next: Joiner) {
+    setPerson(next);
+    setKit(standardKit);
+    restoreAddress(next);
     setStage("choosing");
+  }
+  function reset() {
+    changePerson(joiners[0]);
   }
 
   function advance() {
@@ -107,9 +128,7 @@ export default function HomeTrace() {
         setStage(street.trim() && matches ? "ready" : "blocked");
         break;
       case "blocked":
-        setStreet("Example Street 12");
-        setCity("Wien");
-        setCode("1020");
+        restoreAddress(person);
         setStage("editing");
         break;
       case "ready":
@@ -223,13 +242,7 @@ export default function HomeTrace() {
           <OnboardingChoices
             person={person}
             laptop={laptop}
-            onPerson={(next) => {
-              setPerson(next);
-              setStreet("Example Street 12");
-              setCode("1020");
-              setCity("Wien");
-              setKit(standardKit);
-            }}
+            onPerson={changePerson}
             onLaptop={(model) => setKit({ ...kit, laptop: model })}
           />
         )}
@@ -251,7 +264,7 @@ export default function HomeTrace() {
           <span key={stage}>
             {stage === "pickup"
               ? `IT will have a ${laptop} with a ${kit.layout} keyboard and charger ready for ${person.name} at the office.`
-              : message}
+              : shipmentMessage}
           </span>
         </p>
         <form
@@ -292,7 +305,7 @@ export default function HomeTrace() {
                   inputMode="numeric"
                   autoComplete="off"
                   value={code}
-                  aria-invalid={stage === "blocked" && !validCode}
+                  aria-invalid={stage === "blocked" && !expectedCity}
                   aria-describedby={`${id}-status`}
                   onChange={(event) => {
                     setCode(event.target.value);
@@ -304,7 +317,7 @@ export default function HomeTrace() {
           )}
           {packed && (
             <p className="shipment-destination">
-              Destination · AT {code.trim()}
+              Destination · {destination} {code.trim()} {city.trim()}
             </p>
           )}
           <div className="shipment-row">

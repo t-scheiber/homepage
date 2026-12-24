@@ -56,7 +56,7 @@ export const workProjects: WorkProject[] = [
     shortTitle: "Equipment handover",
     title: "A laptop for the first day.",
     summary:
-      "The form uses HR records to offer the right laptops. Remote starters enter a delivery address. Everyone else collects their laptop in person.",
+      "The form uses HR records to offer the right laptops. For remote starters, it checks the address so IT can create the shipping label in one click.",
     context: "Refurbed · internal application · 2024–2026",
     problem:
       "A postcode that didn't match its city only showed up when IT tried to buy the shipping label, days after the employee had filled in the form. And when a carrier call timed out, nobody knew whether a label had been bought, so a retry could pay for a second one.",
@@ -85,12 +85,14 @@ export const workProjects: WorkProject[] = [
       { label: "Employee form", detail: "HR sets laptop options and delivery" },
       { label: "Server", detail: "Rechecks the address for deliveries" },
       { label: "Helpdesk", detail: "Request queued once" },
-      { label: "Label job", detail: "Only shipped devices need a label" },
-      { label: "Reconcile", detail: "Unknown outcomes wait for a check" },
+      { label: "Shipping label", detail: "One click also handles Swiss customs" },
+      { label: "Pickup", detail: "IT groups confirmed labels for collection" },
     ],
     built: [
       "Onboarding and return workflows: equipment forms, packing and address collection, multi-box labels, optional pickups and tracking.",
       "Carrier address validation in the employee form, with suggested corrections and a second check on the server before the helpdesk request is queued.",
+      "Once a new joiner submits the form, IT creates the label in one click. For shipments to Switzerland, the app sends the customs declaration through the carrier API in the background.",
+      "IT can select several existing labels and book one pickup for the next day during office hours.",
       "Persistent claims and recoverable leases, so tracking records, invitations and label purchases happen once even after a crash.",
       "An email outbox that is safe to retry, plus daily reminders with their own delivery records so nobody gets the same nudge twice.",
     ],
@@ -99,7 +101,7 @@ export const workProjects: WorkProject[] = [
     checked:
       "The merge requests record between 357 and 451 passing unit tests as the app grew, separate database integration tests and checks against the carrier's sandbox. The new address lookup was tested against the carrier API without creating a label.",
     scenario:
-      "Pick a new joiner to see which laptops they can choose and whether IT needs a shipping address. Try a carrier timeout with a remote starter.",
+      "Choose Mia to ship a laptop to Switzerland. Check the address, submit the form and create the label to see how the app handles customs. Then book a pickup.",
     skills: ["Next.js", "TypeScript", "PostgreSQL", "Carrier API", "Notion API"],
   },
   {
