@@ -60,7 +60,7 @@ export async function applicationModule(relative) {
 
 const {default: nextConfig} = await import('../next.config.mjs');
 const imageConfig = {...ImageDefaultsModule.imageConfigDefault, ...nextConfig.images};
-export const applicationView = (Component, props = {}) => React.createElement(ImageConfigContext.Provider, {value: imageConfig}, React.createElement(Component, props));
+const applicationView = (Component, props = {}) => React.createElement(ImageConfigContext.Provider, {value: imageConfig}, React.createElement(Component, props));
 
 export async function render(t, Component, props = {}) {
   // jsdom does not load subresources or execute embedded scripts by default.
@@ -99,7 +99,6 @@ export async function render(t, Component, props = {}) {
     resize: width => act(async () => { viewportWidth = width; for (const observer of resizeObservers) observer.callback(); }),
     click: element => act(async () => element.dispatchEvent(new dom.window.MouseEvent('click', {bubbles: true}))),
     key: key => act(async () => dom.window.dispatchEvent(new dom.window.KeyboardEvent('keydown', {key}))),
-    error: element => act(async () => element.dispatchEvent(new dom.window.Event('error'))),
     unmount: () => act(async () => mounted.unmount()),
     update: updated => act(async () => mounted.render(applicationView(Component, updated))),
   };

@@ -1,8 +1,8 @@
 // Deliberate PDF.js fixture: test loading, sizing, zoom and cleanup without browser workers.
 export const GlobalWorkerOptions = {};
-export const calls = { loads: [], renders: [], destroyed: 0, cancelled: 0 };
+export const calls = { loads: [], destroyed: 0, cancelled: 0 };
 export function reset() {
-  calls.loads.length = 0; calls.renders.length = 0;
+  calls.loads.length = 0;
   calls.destroyed = 0; calls.cancelled = 0;
 }
 export function getDocument({ url }) {
@@ -12,10 +12,7 @@ export function getDocument({ url }) {
       numPages: 2,
       getPage: async pageNumber => ({
         getViewport: ({ scale }) => ({ width: 600 * scale, height: 840 * scale, scale }),
-        render: parameters => {
-          calls.renders.push({ pageNumber, ...parameters });
-          return { promise: Promise.resolve(), cancel: () => calls.cancelled++ };
-        },
+        render: () => ({ promise: Promise.resolve(), cancel: () => calls.cancelled++ }),
         streamTextContent: () => 'Document text for page ' + pageNumber,
       }),
     }),
