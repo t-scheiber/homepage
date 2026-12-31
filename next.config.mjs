@@ -24,6 +24,9 @@ const nextConfig = {
   poweredByHeader: false,
   // A page older than this is rebuilt before it is sent, never shown stale.
   expireTime: 900,
+  // Rebuilt pages stay in memory. The image build runs the tests, and a page
+  // rendered under a test clock must never end up in the deployed build.
+  experimental: { isrFlushToDisk: false },
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
 };
 

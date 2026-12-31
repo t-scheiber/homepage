@@ -122,10 +122,15 @@ test('the running site changes the job and the CV on time, without a deploy', {t
     assert.equal(cv.status, 200); assert.match(cv.headers.get('content-type'), /application\/pdf/);
     return {html: await home.text(), cv: createHash('sha256').update(Buffer.from(await cv.arrayBuffer())).digest('hex')};
   }
-  const [before, after] = await Promise.all([visit(4329, '2027-01-06T23:59:00+01:00'), visit(4330, '2027-01-07T00:00:05+01:00')]);
+  const before = await visit(4329, '2027-01-06T23:59:00+01:00');
+  const after = await visit(4330, '2027-01-07T00:00:05+01:00');
   assert.equal(before.cv, sha256('public/files/pdf/ScheiberThomasCV.pdf'));
   assert.doesNotMatch(before.html, /Heißenberger/);
   assert.equal(after.cv, sha256('public/files/pdf/ScheiberThomasCV-2027-01-07.pdf'));
   assert.match(after.html, /I work full-time at/);
+  // The deployment ships this build after the tests, so the test clock must leave no trace in it.
+  await delay(1000);
+  const shipped = await visit(4331, new Date().toISOString());
+  assert.equal(shipped.html.includes('I work full-time at'), Date.now() >= jobChange, 'the build keeps its own pages');
   assert.match(after.html, /"worksFor":\{"@type":"Organization","name":"Heißenberger GmbH"\}/);
 });
