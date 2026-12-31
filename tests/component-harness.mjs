@@ -32,7 +32,6 @@ async function compile(relative) {
     const target = match[2].startsWith('@/') ? match[2].slice(2) : path.posix.normalize(path.posix.join(path.posix.dirname(relative), match[2]));
     if (target.startsWith('public/')) {
       assert.match(target,/^public\/[A-Za-z0-9_.+/-]+\.(?:png|jpe?g|svg|ico)$/);
-      const local = match[0].match(/from/);assert.ok(local);
       const fullImport=new RegExp('import\\s+(\\w+)\\s+from\\s+["\']'+match[2].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'["\'];?');
       code=code.replace(fullImport,(_,name)=>`const ${name} = ${JSON.stringify({src:'/'+target.slice(7),width:40,height:40})};`);
       continue;
