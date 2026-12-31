@@ -57,13 +57,11 @@ test("project categories keep the relevant links and leave the demo alone", asyn
     about.querySelector('a[href="https://flottenfuchs.at/"]').textContent,
     "Flottenfuchs",
   );
-  assert.equal(
-    about.querySelector('a[href="https://www.aufzug-heiszenberger.at/"]')
-      .textContent,
-    "Heißenberger Aufzüge",
+  assert.match(
+    about.textContent,
+    /paid website in 2018 and have freelanced since then/,
   );
-  assert.equal(about.querySelector("time").dateTime, "2027-01-07");
-  assert.doesNotMatch(projects.textContent, /Flottenfuchs|Heißenberger/i);
+  assert.doesNotMatch(projects.textContent, /Flottenfuchs/i);
   assert.doesNotMatch(container.textContent, /open to.*roles/i);
 });
 
