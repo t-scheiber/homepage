@@ -1,12 +1,13 @@
 import { memo } from "react";
 import { SITE_URL, SOCIAL_LINKS } from "@/lib/constants";
+import { currentEmployment } from "@/lib/employment";
 import masterCV from "@/lib/professional-profile.json";
 
 // JSON-LD Structured Data for SEO
 function StructuredData() {
   // Only a job without an end date counts as current, so the data stays correct
   // when a position ends without a new deploy.
-  const current = masterCV.profile.employment.find((job) => !job.end);
+  const current = currentEmployment().find((job) => !job.end);
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'Person',

@@ -22,6 +22,8 @@ const nextConfig = {
     formats: ["image/avif", "image/webp"],
   },
   poweredByHeader: false,
+  // A page older than this is rebuilt before it is sent, never shown stale.
+  expireTime: 900,
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
 };
 

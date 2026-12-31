@@ -26,12 +26,20 @@ test('project rows show the detail text a visitor needs to open the demos',async
 test('experience lists every role from the CV export with its dates',async t=>{
  const {default:Experience}=await applicationModule('components/Experience.tsx');
  const {profile}=JSON.parse(fs.readFileSync('lib/professional-profile.json','utf8'));
+ t.mock.timers.enable({apis:['Date'],now:new Date('2027-01-06T23:59:59+01:00')});
  const view=await render(t,Experience),items=[...view.container.querySelectorAll('li')];
  assert.equal(items.length,profile.employment.length);
  profile.employment.forEach((job,i)=>{
   assert.ok(items[i].textContent.includes(job.title)&&items[i].textContent.includes(job.employer));
   assert.deepEqual([...items[i].querySelectorAll('time')].map(node=>node.getAttribute('datetime')),[job.start,job.end].filter(Boolean));
  });
+});
+test('the new job tops the experience list from midnight in Vienna on 7 January 2027',async t=>{
+ const {default:Experience}=await applicationModule('components/Experience.tsx');
+ t.mock.timers.enable({apis:['Date'],now:new Date('2027-01-07T00:00:00+01:00')});
+ const view=await render(t,Experience),first=view.container.querySelector('li');
+ assert.match(first.textContent,/Jan 2027 to today.*IT Integration and Automation Expert.*Heißenberger GmbH$/);
+ assert.equal(view.container.querySelectorAll('li p:empty').length,0);
 });
 test('all existing certificate links point to preserved local PDFs',async t=>{
  const view=await render(t,CertificatesList),links=[...view.container.querySelectorAll('a')];assert.equal(links.length,10);

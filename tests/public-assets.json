@@ -390,6 +390,12 @@
     "gitBlob": "ac588fbb0fa05d386c308679684cc18cb2971004"
   },
   {
+    "path": "public/files/pdf/ScheiberThomasCV-2027-01-07.pdf",
+    "bytes": 209320,
+    "sha256": "c6734c7815727477174125344ecf95fdf897c0d2f25b19736be25acd0c165118",
+    "gitBlob": "03adcea058db1ae64ce44406c8c6814dab73ebd5"
+  },
+  {
     "path": "public/files/pdf/ScheiberThomasCV.pdf",
     "bytes": 209065,
     "sha256": "3e590946899ba6594a5f39c336dd1f836cd877ac304b1b6f38522f68c9422afc",
