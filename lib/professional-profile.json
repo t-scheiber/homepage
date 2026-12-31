@@ -4,7 +4,7 @@
   "sourceRevision": "8a74cb8204cd5a9e971612fbf5edbfbe82a3d4a8",
   "contentHash": "71fec9646ae100a1a6a84f1231f1f6f1318f4ce9f3c9045d6733c88c0dbab9f7",
   "sourceDirty": true,
-  "pdfSha256": "195a06b84d5f2351338a291b375ffbb0785ed396f785a10c516a10bd1808b0fb",
+  "pdfSha256": "3e590946899ba6594a5f39c336dd1f836cd877ac304b1b6f38522f68c9422afc",
   "profile": {
     "name": "Thomas Scheiber",
     "email": "mail@thomasscheiber.com",
@@ -34,7 +34,7 @@
       {
         "employer": "Self-employed",
         "title": "Freelance Web Developer",
-        "start": "2023-01",
+        "start": "2018-04",
         "end": null,
         "location": "Vienna, Austria",
         "cv_bullets": [
