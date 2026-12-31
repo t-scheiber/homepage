@@ -5,10 +5,10 @@ import { createHash } from "node:crypto";
 
 test("existing documents and public assets match the reviewed content manifest", () => {
   const assets = JSON.parse(fs.readFileSync("tests/public-assets.json"));
-  assert.equal(assets.length, 84);
+  assert.equal(assets.length, 85);
   assert.equal(
     assets.filter((asset) => asset.path.endsWith(".pdf")).length,
-    10,
+    11,
   );
   for (const asset of assets) {
     assert.match(asset.path, /^public\/[A-Za-z0-9_./-]+$/);

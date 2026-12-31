@@ -7,6 +7,8 @@ import http from 'node:http';
 import {setTimeout as delay} from 'node:timers/promises';
 import {test} from 'node:test';
 
+const jobChange = Date.parse('2027-01-07T00:00:00+01:00');
+
 test('the production server serves all pages, exact original PDFs, assets, health and portrait optimization', {timeout: 120000}, async t => {
   assert.ok(existsSync('.next/BUILD_ID'), 'production build exists');
   const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '4328'], {
@@ -54,10 +56,11 @@ test('the production server serves all pages, exact original PDFs, assets, healt
     assert.doesNotMatch(response.headers['content-type'] || '', /text\/html/);
   }
   const assetsManifest=JSON.parse(readFileSync('tests/public-assets.json','utf8'));
-  const documents=assetsManifest.filter(asset=>asset.path.endsWith('.pdf'));assert.equal(documents.length,10);
+  const documents=assetsManifest.filter(asset=>asset.path.endsWith('.pdf'));assert.equal(documents.length,11);
   for(const document of documents){
     const response=await get(encodeURI(document.path.slice(6)),4000000);
     assert.equal(response.status,200,'original PDF is served');assert.match(response.headers['content-type'],/application\/pdf/);
+    if(document.path.endsWith('/ScheiberThomasCV.pdf')&&Date.now()>=jobChange)continue;
     assert.equal(response.bytes.length,document.bytes);assert.equal(createHash('sha256').update(response.bytes).digest('hex'),document.sha256,'served PDF byte identity');
   }
   for(const route of ['/certifications','/codingprojects','/otherprojects','/workprojects']){
@@ -76,8 +79,7 @@ test('the production server serves all pages, exact original PDFs, assets, healt
     assert.ok(home.headers[header], `${header} is sent`);
   assert.match(html, /<script[^>]*data-cfasync="false"[^>]*>\(\(\) => \{/, 'the theme script opts out of Rocket Loader');
   const person = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
-  const {profile} = JSON.parse(readFileSync('lib/professional-profile.json', 'utf8'));
-  assert.ok(!person.worksFor || profile.employment.some(job => !job.end && job.employer === person.worksFor.name), 'an ended job is not published as current');
+  assert.ok(!person.worksFor || (Date.now() >= jobChange && person.worksFor.name === 'Heißenberger GmbH'), 'an ended job is not published as current');
 
   // Every page in the sitemap exists, names itself as canonical and has its own title and share image.
   const sitemap = (await get('/sitemap.xml')).bytes.toString();
@@ -101,4 +103,29 @@ test('the production server serves all pages, exact original PDFs, assets, healt
   }
   assert.equal(titles.size, paths.length); assert.equal(images.size, paths.length);
   assert.equal((await get('/workprojects/missing-case-study')).status, 404);
+});
+
+test('the running site changes the job and the CV on time, without a deploy', {timeout: 60000}, async t => {
+  const sha256 = file => createHash('sha256').update(readFileSync(file)).digest('hex');
+  const clock = new URL('./clock.mjs', import.meta.url).href;
+  async function visit(port, now) {
+    const server = spawn(process.execPath, ['--import', clock, 'node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', String(port)], {
+      env: {PATH: process.env.PATH, HOME: '/tmp', NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1', TEST_NOW: now},
+      stdio: 'ignore',
+    });
+    const closed = once(server, 'close');
+    t.after(async () => {server.kill('SIGKILL'); await closed;});
+    const get = path => fetch(`http://127.0.0.1:${port}${path}`, {signal: AbortSignal.timeout(5000)});
+    let home;
+    for (let i = 0; i < 100 && !home; i++) try {home = await get('/');} catch {await delay(100);}
+    const cv = await get('/files/pdf/ScheiberThomasCV.pdf');
+    assert.equal(cv.status, 200); assert.match(cv.headers.get('content-type'), /application\/pdf/);
+    return {html: await home.text(), cv: createHash('sha256').update(Buffer.from(await cv.arrayBuffer())).digest('hex')};
+  }
+  const [before, after] = await Promise.all([visit(4329, '2027-01-06T23:59:00+01:00'), visit(4330, '2027-01-07T00:00:05+01:00')]);
+  assert.equal(before.cv, sha256('public/files/pdf/ScheiberThomasCV.pdf'));
+  assert.doesNotMatch(before.html, /Heißenberger/);
+  assert.equal(after.cv, sha256('public/files/pdf/ScheiberThomasCV-2027-01-07.pdf'));
+  assert.match(after.html, /I work full-time at/);
+  assert.match(after.html, /"worksFor":\{"@type":"Organization","name":"Heißenberger GmbH"\}/);
 });

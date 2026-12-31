@@ -101,6 +101,10 @@ export const metadata: Metadata = {
   },
 };
 
+// Pages are rebuilt after ten minutes, so the job change in lib/job-change.ts
+// appears on time without a deploy.
+export const revalidate = 600;
+
 export default function RootLayout({
   children,
 }: {

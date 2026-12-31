@@ -7,6 +7,7 @@ import HomeTrace from "@/components/HomeTrace";
 import HomeProjects from "@/components/HomeProjects";
 import Experience from "@/components/Experience";
 import { SOCIAL_LINKS } from "@/lib/constants";
+import { jobHasChanged } from "@/lib/job-change";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -114,6 +115,13 @@ export default function Home() {
             <a href="https://flottenfuchs.at/">Flottenfuchs</a>, where I work on
             AI automation for fleet management.
           </p>
+          {jobHasChanged() && (
+            <p>
+              I work full-time at{" "}
+              <a href="https://www.aufzug-heiszenberger.at/">Heißenberger</a> in
+              Vienna as an IT integration and automation expert.
+            </p>
+          )}
           <p>
             I grew up in Saalfelden am Steinernen Meer. These days I live in
             Vienna, where I study software engineering at TU Wien. I built my
